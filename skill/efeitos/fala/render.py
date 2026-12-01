@@ -61,6 +61,7 @@ def legenda(f, t):
     bl = next((b for b in BL if b[0]['t0'] - 0.05 <= t < (b[-1]['t1'] + 0.25)), None)
     if not bl: return f
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    Y_CAP = 1790 if any(e['tipo'] == 'moldura' and e.get('t0', T_IN) <= t < e.get('t1', T_OUT) for e in EF) else globals()['Y_CAP']
     if len(bl) == 1 and norm(bl[0]['w']) in DEST:
         d.text((W / 2, Y_CAP), bl[0]['w'].strip('.,!?').lower(), font=F_DEST, fill=GOLD + (255,), anchor='mm', stroke_width=4, stroke_fill=(40, 28, 12, 255))
     elif len(bl) == 1 and norm(bl[0]['w']) in IMP:
@@ -79,7 +80,7 @@ def textos_rgba(f, L):
 
 # ------------------------------------------------------------------ apoio
 PRECISA_MASCARA = any(e['tipo'] in ('texto_atras', 'moldura', 'adesivo', 'lupa', 'orbita') for e in EF)
-REC = ia.Recorte() if PRECISA_MASCARA else None
+REC = ia.Recorte(reforco=any(e['tipo'] in ('adesivo', 'moldura') for e in EF)) if PRECISA_MASCARA else None
 LE = Leitor(VID, T_IN)
 R0 = None
 def rosto_video():
@@ -246,24 +247,40 @@ def frame_antes_mascara(t, f, mask):
     for e in EF:
         tp = e['tipo']; t0 = e.get('t0', T_IN); t1 = e.get('t1', T_OUT)
         if not (t0 <= t < t1): continue
-        if tp == 'moldura':                                   # 13 — paciente sorrindo no fundo, dentista numa moldura saindo por cima
-            bg = np.asarray(e['_le'].next(), np.float32) if e.get('_le') else e['_img']
-            yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; bg = bg * (0.92 - 0.45 * np.clip((yy - 0.45) / 0.55, 0, 1))
-            sc = e.get('escala', 0.48); fw, fh_ = int(W * sc), int(H * sc); small = cv2.resize(f, (fw, fh_)); ms = cv2.resize(mask, (fw, fh_))
-            x_, y_, w_, h_ = rosto_video()['box']; ct = int(np.clip((y_ + h_ * 0.55) * sc, 30, fh_ * 0.45))
-            ih = fh_ - ct; bd = 18; cw_, ch_ = fw + 2 * bd, ih + 2 * bd
-            canv = np.zeros((ch_, cw_, 3), np.float32) + np.array([252, 250, 246], np.float32); canv[bd:bd + ih, bd:bd + fw] = small[ct:]
-            ang = e.get('giro', -4); cxm, cym = W / 2, e.get('y', 1080) + 0
-            M = cv2.getRotationMatrix2D((cw_ / 2, ch_ / 2), ang, 1.0); M[:, 2] += [cxm - cw_ / 2, cym - ch_ / 2]
-            fr = cv2.warpAffine(canv, M, (W, H)); fa = cv2.warpAffine(np.ones((ch_, cw_), np.float32), M, (W, H))[..., None]
-            sh = cv2.GaussianBlur(np.roll(np.roll(fa[..., 0], 16, 0), 10, 1), (0, 0), 14)[..., None] * 0.55
-            out = bg * (1 - sh); out = out * (1 - fa) + fr * fa
-            pcanv = np.zeros((ch_ + ct, cw_, 3), np.float32); pcanv[bd:bd + fh_, bd:bd + fw] = small
-            mcanv = np.zeros((ch_ + ct, cw_), np.float32); mcanv[bd:bd + fh_, bd:bd + fw] = ms
-            M2 = M.copy(); M2[:, 2] -= M[:, :2] @ np.float32([0, ct])
-            pc = cv2.warpAffine(pcanv, M2, (W, H)); pm = cv2.warpAffine(mcanv, M2, (W, H)) * (1 - fa[..., 0])
-            f = out * (1 - pm[..., None]) + pc * pm[..., None]
-            if e.get('texto_baixo'): f = textos(f, [(e['texto_baixo'], W / 2, Y_CAP + 85, fonte('LaBelleAurore', 50), CREAM, 1, 'mm')])
+        if tp == 'moldura':                                   # 13 — igual ao aprovado: a dentista vira um polaroid grande; a cabeça sai por cima
+            u = eio(P(t, t0 + 0.3, t0 + 0.75))
+            if u <= 0: continue
+            # fundo: vídeo/foto do paciente nítido em cima, derretendo num desfoque escuro embaixo
+            src = np.asarray(e['_le'].next(), np.float32) if e.get('_le') else e['_img']
+            blur = cv2.GaussianBlur(src, (0, 0), 35) * 0.42
+            big = cv2.resize(src, (900, int(900 * src.shape[0] / src.shape[1])))
+            if '_by' not in e:                                   # recorte do fundo centrado no sorriso do paciente (boca inteira)
+                rr = rosto(Image.fromarray(np.clip(big, 0, 255).astype(np.uint8)))
+                if rr: mx_, my_, mw_ = centro_boca(None, rr) if False else (0, rr['olhos'][1] + 1.0 * rr['dist'], 0)
+                e['_by'] = int(np.clip((my_ - 560) if rr else (big.shape[0] - 788) / 2, 0, max(0, big.shape[0] - 788)))
+            band = big[e['_by']:e['_by'] + 788]
+            if band.shape[0] < 788: band = cv2.resize(src, (900, 788))
+            al = np.ones((788, 900), np.float32)
+            for k_ in range(60): v = k_ / 60; al[:, k_] *= v; al[:, -1 - k_] *= v; al[-1 - k_, :] *= v
+            pat = blur.copy(); pat[0:788, 90:990] = pat[0:788, 90:990] * (1 - al[..., None]) + band[:788] * al[..., None]
+            x_, y_, w_, h_ = rosto_video()['box']; TOP = min(H * 0.55, y_ + h_ * 1.18)     # linha da moldura = pescoço
+            sc = 1 - 0.32 * u; ang = e.get('giro', -4) * u
+            M = cv2.getRotationMatrix2D((540, 1060), ang, sc); M[:, 2] += [0, 40 * u]
+            fr = cv2.warpAffine(f, M, (W, H), borderMode=cv2.BORDER_REFLECT); pm = cv2.warpAffine(mask, M, (W, H))
+            top = TOP * u
+            win = np.zeros((H, W), np.float32); win[int(top):, :] = 1; wm = cv2.warpAffine(win, M, (W, H))
+            inner = np.zeros((H, W), np.float32); inner[int(top) + 22:H - 22, 22:W - 22] = 1; border = cv2.warpAffine(inner, M, (W, H))
+            bg = pat * u + f * (1 - u)
+            sh = cv2.GaussianBlur(cv2.warpAffine(wm, np.float32([[1, 0, 16], [0, 1, 26]]), (W, H)), (0, 0), 20) * 0.55
+            g = bg * (1 - sh[..., None]); g = g * (1 - wm[..., None]) + np.array([248, 246, 240], np.float32) * wm[..., None]
+            g = g * (1 - border[..., None]) + fr * border[..., None]
+            cut = cv2.transform(np.float32([[[540, top + 30]]]), M)[0, 0, 1]
+            ym = np.clip((cut - np.arange(H)) / 30.0 + 1, 0, 1).astype(np.float32)[:, None]
+            hm = pm * ym                                            # cabeça (e o que passa da linha) por CIMA da borda
+            hsh = cv2.GaussianBlur(cv2.warpAffine(hm, np.float32([[1, 0, 10], [0, 1, 16]]), (W, H)), (0, 0), 14) * 0.45 * (1 - border)
+            g = g * (1 - hsh[..., None]); g = g * (1 - hm[..., None]) + fr * hm[..., None]
+            f = f * (1 - u) + g * u
+            if e.get('texto_baixo'): f = textos(f, [(e['texto_baixo'], W / 2, 1880, fonte('LaBelleAurore', 50), CREAM, u, 'mm')])
             mask = np.zeros((H, W), np.float32)
         elif tp == 'adesivo':                                 # 16 — dentista recortada com contorno branco grosso, feed rolando atrás
             fx = e['_faixa']; vel = e.get('velocidade', 220); off = int((t - t0) * vel) % max(1, fx.shape[0] - H) if fx.shape[0] > H else 0
@@ -289,7 +306,7 @@ def frame_antes_mascara(t, f, mask):
                 cv2.circle(f, (cx, cy), R, GOLD, 6, cv2.LINE_AA); cv2.circle(f, (cx, cy), R + 4, (120, 90, 40), 2, cv2.LINE_AA)
         elif tp == 'orbita':                                  # 18 — fotos de pacientes girando numa órbita inclinada (passam atrás dela)
             if e.get('texto') and t >= e.get('t_texto', t0 + 1.2): f = big_behind(f, mask, e['texto'].upper(), ent(t, e.get('t_texto', t0 + 1.2)), e.get('y', y_atras()), cor=GOLD)
-            r = rosto_video(); x, y, w, h = r['box']; cx, cy = x + w / 2, y + h * 1.45
+            r = rosto_video(); x, y, w, h = r['box']; cx, cy = x + w / 2, y + h * 2.1
             n = len(e['_fotos']); u = ent(t, t0, 0.6); RX, RY, inc = 480 * u, 135 * u, -0.12
             # linha da órbita (tracejada dourada)
             ov = f.copy()
@@ -297,7 +314,7 @@ def frame_antes_mascara(t, f, mask):
                 a1, a2 = 2 * math.pi * k / 72, 2 * math.pi * (k + 1) / 72
                 p1 = (cx + RX * math.cos(a1), cy + RY * math.sin(a1) + inc * RX * math.cos(a1)); p2 = (cx + RX * math.cos(a2), cy + RY * math.sin(a2) + inc * RX * math.cos(a2))
                 cv2.line(ov, tuple(map(int, p1)), tuple(map(int, p2)), GOLD, 3, cv2.LINE_AA)
-            f = f * (1 - 0.6 * u) + ov * 0.6 * u
+            f2 = f * (1 - 0.6 * u) + ov * 0.6 * u; f = f2 * (1 - mask[..., None]) + f * mask[..., None]   # linha passa atrás dela
             itens = sorted(range(n), key=lambda k: math.sin(2 * math.pi * k / n + (t - t0) * 0.9))
             for k in itens:
                 ang = 2 * math.pi * k / n + (t - t0) * 0.9; zf = math.sin(ang)
@@ -309,13 +326,28 @@ def frame_antes_mascara(t, f, mask):
     return f
 
 _mk = {'i': -9, 'm': None}
+def mascara_estavel(f, ant):
+    """Recorte limpo e sem tremer: só a pessoa (maior região), sem buracos, bordas suaves e média com o quadro anterior."""
+    m = REC.mascara(f.astype(np.uint8), suave=0)
+    b = (m > 0.5).astype(np.uint8)
+    n, lb, st, _ = cv2.connectedComponentsWithStats(b)
+    if n > 1:
+        big = st[1:, 4].max(); keep = [i for i in range(1, n) if st[i][4] > 0.03 * big]   # pessoa + mãos/braços soltos
+        b = np.isin(lb, keep).astype(np.uint8)
+    b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
+    cs, _ = cv2.findContours(b, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); b = np.zeros_like(b)
+    if cs: cv2.drawContours(b, cs, -1, 1, -1)                                     # preenche buracos
+    m = np.minimum(m, b.astype(np.float32)) * 0.5 + b.astype(np.float32) * 0.5
+    m = cv2.GaussianBlur(m, (0, 0), 1.5)
+    if ant is not None and ant.shape == m.shape: m = 0.55 * m + 0.45 * ant
+    return m
 def frame(t):
     tv = T_IN + (t - 0)
     f = np.asarray(LE.next(), np.float32)
     precisa = REC is not None and any(e.get('t0', T_IN) <= tv < e.get('t1', T_OUT) and e['tipo'] in
                                                                      ('texto_atras', 'moldura', 'adesivo', 'lupa', 'orbita') for e in EF)
     i = int(round(t * FPS))
-    if precisa and (i - _mk['i'] >= 2 or _mk['m'] is None): _mk['i'], _mk['m'] = i, REC.mascara(f.astype(np.uint8))   # máscara a cada 2 quadros
+    if precisa: _mk['m'] = mascara_estavel(f, _mk.get('m'))
     mask = _mk['m'] if precisa else np.zeros((H, W), np.float32)
     f = frame_antes_mascara(tv, f, mask)
     f = aplica(f, tv, mask)

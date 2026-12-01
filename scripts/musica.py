@@ -38,7 +38,7 @@ def repo_dir():
         r = sh('git', 'clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', REPO, d)
         if r.returncode: return None
     else:
-        sh('git', 'pull', '-q', '--depth', '1', cwd=d)
+        sh('git', 'fetch', '-q', '--depth', '1', 'origin', cwd=d); sh('git', 'reset', '-q', '--hard', 'FETCH_HEAD', cwd=d)
     return d
 
 def pastas_git(d):

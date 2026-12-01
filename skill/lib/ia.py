@@ -23,7 +23,7 @@ def modelo(nome):
         pats = ['/modelos-ia/SHA256SUMS']
     else:
         pats = [l.strip() for l in open(os.path.join(rp, '.git', 'info', 'sparse-checkout')) if l.strip()]
-    pats.append(f'/modelos-ia/{nome}.part*')
+    pats.append(f'/modelos-ia/{nome}.part*'); _sh('git', 'fetch', '-q', '--depth', '1', 'origin', cwd=rp); _sh('git', 'reset', '-q', '--hard', 'FETCH_HEAD', cwd=rp)
     r = _sh('git', 'sparse-checkout', 'set', '--no-cone', *pats, cwd=rp)
     if r.returncode: raise RuntimeError('falha no sparse-checkout: ' + r.stderr[-300:])
     pdir = os.path.join(rp, 'modelos-ia'); parts = sorted(p for p in os.listdir(pdir) if p.startswith(nome + '.part'))
@@ -35,7 +35,7 @@ def modelo(nome):
     h = hashlib.sha256(open(dst + '.tmp', 'rb').read()).hexdigest()
     if esperado and h != esperado: raise RuntimeError(f'modelo {nome} veio corrompido — rode de novo')
     os.replace(dst + '.tmp', dst)
-    for p in parts: os.remove(os.path.join(pdir, p))        # libera espaço
+    _sh('git', 'sparse-checkout', 'set', '--no-cone', '/modelos-ia/SHA256SUMS', cwd=rp)   # libera espaço (tira as partes)
     return dst
 
 # ------------------------------------------------------------------ transcrição
@@ -57,12 +57,19 @@ def transcrever(video, idioma='pt'):
 
 # ------------------------------------------------------------------ recorte da pessoa
 class Recorte:
-    """Máscara da pessoa (0..1) para quadros RGB. Bordas suavizadas; use .mascara(quadro)."""
-    def __init__(self):
+    """Máscara da pessoa (0..1) para quadros RGB. Bordas suavizadas; use .mascara(quadro).
+    reforco=True: soma um segundo modelo (IS-Net) a cada 3 quadros — pega braço/roupa clara em fundo claro (mais lento)."""
+    def __init__(self, reforco=False):
         import onnxruntime as ort
         so = ort.SessionOptions(); so.intra_op_num_threads = max(2, os.cpu_count() or 2)
         self.s = ort.InferenceSession(modelo('u2net_human_seg.onnx'), so, providers=['CPUExecutionProvider'])
         self.inp = self.s.get_inputs()[0].name
+        self.r = ort.InferenceSession(modelo('isnet-general-use.onnx'), so, providers=['CPUExecutionProvider']) if reforco else None
+        self.n = 0; self.ult = None
+    def _isnet(self, rgb):
+        h, w = rgb.shape[:2]; x = cv2.resize(np.asarray(rgb), (1024, 1024), interpolation=cv2.INTER_AREA).astype(np.float32) / 255 - 0.5
+        y = self.r.run(None, {self.r.get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0][0, 0]
+        y = (y - y.min()) / max(1e-6, y.max() - y.min()); return cv2.resize(y, (w, h))
     def mascara(self, rgb, suave=1.5):
         h, w = rgb.shape[:2]
         x = cv2.resize(np.asarray(rgb, np.float32), (320, 320), interpolation=cv2.INTER_AREA) / 255.0
@@ -71,6 +78,9 @@ class Recorte:
         y = (y - y.min()) / max(1e-6, y.max() - y.min())
         m = cv2.resize(y, (w, h), interpolation=cv2.INTER_LINEAR)
         m = np.clip((m - 0.35) / 0.3, 0, 1)                       # contraste na borda
+        if self.r is not None:
+            if self.n % 3 == 0 or self.ult is None: self.ult = np.clip((self._isnet(rgb) - 0.4) / 0.2, 0, 1)
+            self.n += 1; m = np.maximum(m, self.ult)
         if suave: m = cv2.GaussianBlur(m, (0, 0), suave)
         return m.astype(np.float32)
 
