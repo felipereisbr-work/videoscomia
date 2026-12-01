@@ -11,6 +11,8 @@ def pip(*pk):
     return r.returncode == 0
 
 need = {'librosa': 'librosa', 'cv2': 'opencv-python-headless', 'pillow_heif': 'pillow-heif', 'PIL': 'pillow', 'numpy': 'numpy'}
+if '--fala' in sys.argv:          # modelos/efeitos com o dentista falando: transcrição + recorte da pessoa
+    need.update({'pywhispercpp': 'pywhispercpp', 'onnxruntime': 'onnxruntime'})
 falta = []
 for mod, pk in need.items():
     try: importlib.import_module(mod)
