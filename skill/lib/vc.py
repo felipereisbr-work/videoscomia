@@ -74,11 +74,15 @@ def rosto(img):
     k = 1 / sc
     return dict(box=(x * k, y * k, w * k, h * k), olhos=(cx * k, cy * k), dist=d * k, nota=1 + ok + (1 if len(sm) else 0))
 
-def enquadra(img, r, outw, outh, olho_y, olho_dist, olho_x=None):
-    """Recorta/escala a foto para outw x outh com o meio dos olhos em (olho_x, olho_y) e distância entre olhos = olho_dist."""
+def enquadra(img, r, outw, outh, olho_y, olho_dist, olho_x=None, cobrir=True):
+    """Recorta/escala a foto para outw x outh com o meio dos olhos em (olho_x, olho_y) e distância entre olhos = olho_dist.
+    cobrir=True: se a foto não alcançar a borda, aproxima e desliza o mínimo necessário para não sobrar faixa preta."""
     s = olho_dist / r['dist']; ox = outw / 2 if olho_x is None else olho_x
-    x0 = r['olhos'][0] - ox / s; y0 = r['olhos'][1] - olho_y / s
-    return img.transform((outw, outh), Image.EXTENT, (x0, y0, x0 + outw / s, y0 + outh / s), Image.BICUBIC, fillcolor=(8, 8, 8))
+    if cobrir: s = max(s, outw / img.width, outh / img.height)
+    x0 = r['olhos'][0] - ox / s; y0 = r['olhos'][1] - olho_y / s; bw, bh = outw / s, outh / s
+    if cobrir:
+        x0 = min(max(x0, 0), img.width - bw); y0 = min(max(y0, 0), img.height - bh)
+    return img.transform((outw, outh), Image.EXTENT, (x0, y0, x0 + bw, y0 + bh), Image.BICUBIC, fillcolor=(8, 8, 8))
 
 def boca(img, r, outw, outh, largura_rosto=1.0, desce=0.0):
     """Recorte da boca INTEIRA com margem (cantos nunca cortados).
@@ -109,24 +113,16 @@ def info(path):
     e = subprocess.run([FF, '-hide_banner', '-i', path], capture_output=True, text=True).stderr
     m = re.search(r'Duration: (\d+):(\d+):([\d.]+)', e)
     dur = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0.0
-    return dict(dur=dur, hdr=('arib-std-b67' in e or 'smpte2084' in e))
+    d = re.search(r'Video: .*?(\d{3,5})x(\d{3,5})', e); w, h = (int(d[1]), int(d[2])) if d else (1080, 1920)
+    rot = re.search(r'rotation of (-?[\d.]+)', e)
+    if rot and abs(abs(float(rot[1])) - 90) < 1: w, h = h, w
+    return dict(dur=dur, hdr=('arib-std-b67' in e or 'smpte2084' in e), w=w, h=h, horizontal=w > h * 1.05)
 
 def clipe(path, ss, n, speed=1.0, size=(W, H), gray=False):
-    """n quadros a partir de ss segundos, já em 30 fps, preenchendo size (recorte central). speed<1 = câmera lenta."""
-    i = info(path)
-    vf = []
-    if i['hdr'] and not _TEM_ZSCALE:
-        vf.append('eq=saturation=1.25:contrast=1.08:gamma=0.92')
-    elif i['hdr']:   # HDR do iPhone -> cor normal (SDR)
-        vf.append('zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,'
-                  'zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=1.12:contrast=1.04')
-    if speed != 1:
-        vf.append(f'setpts={1 / speed}*PTS,minterpolate=fps={FPS}:mi_mode=blend')
-    else:
-        vf.append(f'fps={FPS}')
-    vf.append(f'scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]}')
+    """n quadros a partir de ss segundos, já em 30 fps, preenchendo size. speed<1 = câmera lenta."""
+    vf, i, cx = _vf(path, size, speed)
     ss = max(0.0, min(ss, max(0.0, i['dur'] - 0.5)))
-    raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-ss', str(ss), '-i', path, '-vf', ','.join(vf),
+    raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-ss', str(ss), '-i', path, '-filter_complex' if cx else '-vf', vf,
                           '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
     fr = np.frombuffer(raw, np.uint8)
     if fr.size == 0: raise RuntimeError(f'não consegui ler o vídeo {os.path.basename(path)}')
@@ -152,7 +148,7 @@ def melhor_drop(m, antes, depois):
     bt = np.array(m['batidas']); e = np.interp(bt, m['rms_t'], m['rms'])
     best, bi = -1e9, antes
     for j in range(antes, len(bt) - depois):
-        g = e[j:j + 4].mean() - e[max(0, j - 4):j].mean()
+        g = e[j:j + 4].mean() - (e[max(0, j - 4):j].mean() if j > 0 else 0)
         if g > best: best, bi = g, j
     return bi
 
@@ -173,3 +169,101 @@ def folha(video, out, n=12):
         if ok: ims.append(cv2.resize(f, (180, 320)))
     rows = [np.hstack(ims[i:i + 6] + [np.zeros_like(ims[0])] * (6 - len(ims[i:i + 6]))) for i in range(0, len(ims), 6)]
     cv2.imwrite(out, np.vstack(rows)); return out
+
+# ------------------------------------------------------------------ textos
+from PIL import ImageDraw, ImageFont
+FONTES = os.path.join(os.path.dirname(AQUI), 'fonts')
+_fc = {}
+def fonte(nome, tam, peso=None):
+    """nome: Montserrat, JetBrainsMono, PlayfairDisplay, PlayfairDisplay-Italic, Anton, Bangers, LaBelleAurore, Poppins-Regular, Poppins-Bold, Inter"""
+    k = (nome, tam, peso)
+    if k not in _fc:
+        f = ImageFont.truetype(os.path.join(FONTES, nome + '.ttf'), tam)
+        if peso is not None:
+            try: f.set_variation_by_axes([peso] if nome != 'Inter' else [14, peso])
+            except Exception: pass
+        _fc[k] = f
+    return _fc[k]
+
+def textos(f, itens):
+    """itens: (texto, x, y, fonte, cor, alpha, anchor). f: array float32 HxWx3 ou PIL."""
+    pil = isinstance(f, Image.Image); a = np.asarray(f, np.float32) if pil else f
+    L = Image.new('RGBA', (a.shape[1], a.shape[0]), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for (s, x, y, ft, col, al, anc) in itens:
+        if al > 0: d.text((x, y), s, font=ft, fill=tuple(int(c) for c in col) + (int(255 * min(1, al)),), anchor=anc)
+    arr = np.asarray(L, np.float32); m = arr[..., 3:4] / 255; out = a * (1 - m) + arr[..., :3] * m
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)) if pil else out
+
+# ------------------------------------------------------------------ boca
+def centro_boca(img, r, manual=None):
+    """(cx, cy, largura_da_boca) em pixels. manual = [fx, fy] ou [fx, fy, fw] em frações da foto (o Claude pode passar olhando a foto)."""
+    if manual:
+        fx, fy = manual[0], manual[1]; fw = manual[2] if len(manual) > 2 else 0.30
+        return fx * img.width, fy * img.height, fw * img.width
+    if r is None: return img.width / 2, img.height * 0.55, img.width * 0.35
+    if r['nota'] >= 3:                                   # rosto de frente com os dois olhos
+        (ex, ey), d = r['olhos'], r['dist']; return ex, ey + 1.1 * d, 1.05 * d
+    x, y, w, h = r['box']; return x + w / 2, y + h * 0.80, w * 0.50
+
+# ------------------------------------------------------------------ batidas -> linha do tempo
+def grade(musica, antes, depois, cauda=0.0, max_bpm=None):
+    """Analisa a música e devolve (B, T0, m): B(i) = tempo da batida i, com o drop na batida `antes`.
+    max_bpm: para modelos com animação detalhada, usa uma batida sim, outra não quando a música é rápida."""
+    m = batidas(musica); bt = m['batidas']
+    while max_bpm and m['bpm'] > max_bpm:
+        bt = bt[::2]; m['bpm'] /= 2; m['batidas'] = bt
+    if len(bt) < antes + depois: raise SystemExit('música curta demais para o modelo — rode musica.py de novo')
+    j = melhor_drop(m, antes, depois)
+    B = lambda i: bt[j - antes + i] if 0 <= j - antes + i < len(bt) else bt[-1] + (j - antes + i - len(bt) + 1) * (bt[-1] - bt[-2])
+    return B, max(0.0, B(0) - 0.08), m
+
+def gerar(frame, t0, end, musica, out, fade=0.6):
+    """Renderiza frame(t) -> imagem (PIL ou array) de t0 até end com a música, e devolve o caminho da folha de conferência."""
+    dur = end - t0; enc = encoder(out, musica, t0, dur, fade)
+    for i in range(int(round(dur * FPS))):
+        im = frame(t0 + i / FPS)
+        if not isinstance(im, Image.Image): im = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))
+        enc.stdin.write(im.tobytes())
+    enc.stdin.close(); enc.wait()
+    return folha(out, os.path.splitext(out)[0] + '_folha.jpg')
+
+clip01 = lambda x: max(0.0, min(1.0, x))
+P = lambda t, a, b: clip01((t - a) / (b - a)) if b > a else float(t >= a)
+eio = lambda u: 4 * u ** 3 if u < .5 else 1 - (-2 * u + 2) ** 3 / 2
+
+def _vf(path, size, speed=1.0):
+    """Filtros do ffmpeg: HDR -> cor normal, câmera lenta, e enquadramento.
+    Vídeo vertical preenche o quadro. Vídeo HORIZONTAL num quadro vertical aparece inteiro (nada cortado),
+    sobre ele mesmo desfocado no fundo."""
+    i = info(path); pre = []
+    if i['hdr'] and not _TEM_ZSCALE: pre.append('eq=saturation=1.25:contrast=1.08:gamma=0.92')
+    elif i['hdr']:
+        pre.append('zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,'
+                   'zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=1.12:contrast=1.04')
+    pre.append(f'setpts={1 / speed}*PTS,minterpolate=fps={FPS}:mi_mode=blend' if speed != 1 else f'fps={FPS}')
+    w, h = size
+    if i['horizontal'] and h > w * 1.05:
+        g = ','.join(pre) + f',split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=30:2,eq=brightness=-0.18[bg];' \
+            f'[b]scale={w}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=rgb24'
+        return g, i, True
+    return ','.join(pre + [f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}']), i, False
+
+class Leitor:
+    """Lê um vídeo quadro a quadro sem carregar tudo na memória (para vídeos longos ou muitos painéis).
+    Quando o vídeo acaba, recomeça do início (loop)."""
+    def __init__(self, path, ss=0.0, size=(W, H), speed=1.0):
+        self.path, self.ss, self.size, self.speed = path, ss, size, speed; self.last = None; self._abre()
+    def _abre(self):
+        vf, i, cx = _vf(self.path, self.size, self.speed)
+        ss = max(0.0, min(self.ss, max(0.0, i['dur'] - 0.5)))
+        self.p = subprocess.Popen([FF, '-nostdin', '-v', 'error', '-ss', str(ss), '-i', self.path, '-filter_complex' if cx else '-vf', vf,
+                                   '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    def next(self):
+        n = self.size[0] * self.size[1] * 3; b = self.p.stdout.read(n)
+        if len(b) < n:
+            if self.last is None: raise RuntimeError(f'não consegui ler o vídeo {os.path.basename(self.path)}')
+            self._abre(); b = self.p.stdout.read(n)
+            if len(b) < n: return self.last
+        self.last = np.frombuffer(b, np.uint8).reshape(self.size[1], self.size[0], 3); return self.last
+
+def eh_video(path): return os.path.splitext(path)[1].lower() in ('.mov', '.mp4', '.m4v', '.avi', '.mkv', '.webm', '.3gp')

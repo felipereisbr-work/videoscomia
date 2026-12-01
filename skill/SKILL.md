@@ -20,10 +20,10 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 2. Reels História 2 — *em breve*
 3. Reels Momentos — *em breve*
 4. **Reels na Batida** — fotos do antes e depois cortando na batida da música ✅
-5. Caras e Bocas — *em breve*
-6. Reels Planejamento — *em breve*
-7. Reels Protocolo Fotográfico — *em breve*
-8. Reels Carrossel — *em breve*
+5. **Caras e Bocas** — vídeos de expressões e sorriso, clima de luxo, cortes na batida ✅
+6. **Reels Planejamento** — animação do planejamento digital do sorriso + revelação do depois ✅
+7. **Reels Protocolo Fotográfico** — visor de câmera "tirando" as fotos do protocolo, antes e depois ✅
+8. **Reels Carrossel** — esteira de fotos e bastidores deslizando sem corte ✅
 
 **Pacote de efeitos** — *em breve*: 1 Scanner Vertical · 2 Scanner Horizontal · 3 Polaroid · 4 Zoom na Boca · 5 Contagem Regressiva ·
 6 Texto Atrás da Cabeça · 7 Carimbo · 8 Checklist · 9 Câmera Foco · 10 Chuva de Manchetes · 11 Mensagens de Chat · 12 Barras de 100 ·
@@ -31,7 +31,7 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 
 Exemplo de cada um: `https://github.com/felipereisbr-work/videoscomia/tree/main/exemplos` (modelos/ e efeitos/, mesmo número do menu).
 
-Se pedirem um item *em breve*, diga que ele chega na próxima atualização e ofereça o modelo 4.
+Se pedirem um item *em breve*, diga que ele chega na próxima atualização e ofereça um dos modelos com ✅.
 
 ## Regras que valem para TODOS os vídeos
 
@@ -70,3 +70,9 @@ um trecho mais curto (5 a 15 s) ou gravado em 1080p.
 
 ## Modelos disponíveis
 - Modelo 4 — Reels na Batida: `modelos/04-reels-na-batida/MODELO.md`
+- Modelo 5 — Caras e Bocas: `modelos/05-caras-e-bocas/MODELO.md`
+- Modelo 6 — Reels Planejamento: `modelos/06-reels-planejamento/MODELO.md`
+- Modelo 7 — Reels Protocolo Fotográfico: `modelos/07-reels-protocolo-fotografico/MODELO.md`
+- Modelo 8 — Reels Carrossel: `modelos/08-reels-carrossel/MODELO.md`
+
+Fontes (para textos na tela): pasta `fonts/` — use `vc.fonte(nome, tamanho, peso)`.
