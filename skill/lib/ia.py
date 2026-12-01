@@ -51,7 +51,7 @@ def transcrever(video, idioma='pt'):
               language=idioma, token_timestamps=True, max_len=1, split_on_word=True, redirect_whispercpp_logs_to=None)
     out = []
     for s in m.transcribe(wav):
-        w = s.text.strip()
+        w = s.text.strip().lstrip('-–').strip()
         if w: out.append({'w': w, 't0': round(s.t0 / 100, 2), 't1': round(s.t1 / 100, 2)})
     return out
 

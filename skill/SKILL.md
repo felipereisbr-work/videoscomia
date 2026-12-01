@@ -16,9 +16,9 @@ Durante o trabalho, no máximo uma frase de status. O usuário quer o vídeo, n�
 Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergunte qual modelo:
 
 **Modelos de Reels**
-1. Reels História — *em breve*
-2. Reels História 2 — *em breve*
-3. Reels Momentos — *em breve*
+1. **Reels História** — a história do paciente narrada pelo dentista ✅
+2. **Reels História 2** — a História + efeitos (órbita, checklist, texto atrás, recap) ✅
+3. **Reels Momentos** — bastidores e momentos marcantes na batida, com falas de impacto ✅
 4. **Reels na Batida** — fotos do antes e depois cortando na batida da música ✅
 5. **Caras e Bocas** — vídeos de expressões e sorriso, clima de luxo, cortes na batida ✅
 6. **Reels Planejamento** — animação do planejamento digital do sorriso + revelação do depois ✅
@@ -73,6 +73,9 @@ Arquivos enviados pelo celular têm limite de 30 MB cada. Se o vídeo do usuári
 um trecho mais curto (5 a 15 s) ou gravado em 1080p.
 
 ## Modelos disponíveis
+- Modelo 1 — Reels História: `modelos/01-reels-historia/MODELO.md`
+- Modelo 2 — Reels História 2: `modelos/02-reels-historia-2/MODELO.md`
+- Modelo 3 — Reels Momentos: `modelos/03-reels-momentos/MODELO.md`
 - Modelo 4 — Reels na Batida: `modelos/04-reels-na-batida/MODELO.md`
 - Modelo 5 — Caras e Bocas: `modelos/05-caras-e-bocas/MODELO.md`
 - Modelo 6 — Reels Planejamento: `modelos/06-reels-planejamento/MODELO.md`

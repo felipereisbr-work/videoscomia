@@ -2,7 +2,9 @@
 
 Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
 
-## Modelo 1 — Reels História (em breve)
+## Modelo 1 — Reels História (✅ pronto)
+
+**O que mandar:** o vídeo do dentista contando a história do paciente, fotos de antes e depois do rosto, o print do seu Instagram. Se tiver: vídeo do paciente falando, bastidores, clínica, sessão de fotos, momentos de vida.
 
 ```
 VideoClínica IA — modelo 1 (Reels História). Antes de tudo, rode no terminal:
@@ -10,7 +12,9 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 1 com as fotos e vídeos que estou mandando.
 ```
 
-## Modelo 2 — Reels História 2 (em breve)
+## Modelo 2 — Reels História 2 (✅ pronto)
+
+**O que mandar:** o mesmo do modelo 1 + fotos/vídeos da vida do paciente (para a órbita).
 
 ```
 VideoClínica IA — modelo 2 (Reels História 2). Antes de tudo, rode no terminal:
@@ -18,7 +22,9 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que estou mandando.
 ```
 
-## Modelo 3 — Reels Momentos (em breve)
+## Modelo 3 — Reels Momentos (✅ pronto)
+
+**O que mandar:** vídeos dos bastidores e momentos do paciente (reação no espelho, risadas, sessão de fotos), fotos do depois, foto do antes e o logo da clínica.
 
 ```
 VideoClínica IA — modelo 3 (Reels Momentos). Antes de tudo, rode no terminal:
