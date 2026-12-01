@@ -68,6 +68,10 @@ def arquivos_api(pasta):
 # ---------- escolha da pasta pelo nome do modelo
 def resolver(pedido, pastas):
     q = slug(pedido)
+    if q.startswith('efeito'): q = 'efeitos'                         # qualquer efeito usa a pasta efeitos
+    num = re.search(r'\d+', q)
+    if num and not q.startswith('efeitos'): q = num.group()          # "modelo 4", "reels 04" -> "4"
+    else: q = re.sub(r'^(modelo|reels)-', '', q)                       # "reels-momentos" -> "momentos"
     for p in pastas:                                   # "04" ou "04-reels-na-batida"
         if p == q or p.split('-')[0] == q.zfill(2) and q.isdigit(): return p
     hits = [p for p in pastas if q in p]               # "na-batida", "momentos", "efeitos"
