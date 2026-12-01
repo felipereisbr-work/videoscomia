@@ -75,10 +75,16 @@ def resolver(pedido, pastas):
     if hits: return min(hits, key=len)
     sys.exit(json.dumps({'erro': f'pasta não encontrada para "{pedido}"', 'pastas': pastas}, ensure_ascii=False))
 
+def _ff():
+    import shutil
+    f = shutil.which('ffmpeg')
+    if f: return f
+    import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+
 def duracao(path):
-    r = sh('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path)
-    try: return float(r.stdout.strip())
-    except ValueError: return 0.0
+    e = sh(_ff(), '-hide_banner', '-i', path).stderr
+    m = re.search(r'Duration: (\d+):(\d+):([\d.]+)', e)
+    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0.0
 
 def main():
     a = sys.argv[1:]
