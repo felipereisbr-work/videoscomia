@@ -35,7 +35,8 @@ def foto(path):
         if r0 is None or r0['nota'] < 3:
             cands = [(r0['nota'] if r0 else 0, 0, img)]
             for ang in (90, 270):
-                g = img.rotate(ang, expand=True); r = rosto(g); cands.append((r['nota'] if r else 0, ang, g))
+                g = img.rotate(ang, expand=True); r = rosto(g)
+                if r and r['nota'] >= 3: cands.append((r['nota'], ang, g))   # só gira se achar rosto de verdade (com olhos)
             best = max(cands, key=lambda c: (c[0], c[1] == 0))
             return best[2]
     return img
