@@ -76,7 +76,7 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando.
 ```
 
-## Efeitos (em breve)
+## Efeitos (1 a 5 prontos; 6 a 18 em breve)
 
 ### Efeito 1 — Scanner Vertical
 

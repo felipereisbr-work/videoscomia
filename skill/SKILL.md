@@ -25,8 +25,9 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 7. **Reels Protocolo Fotográfico** — visor de câmera "tirando" as fotos do protocolo, antes e depois ✅
 8. **Reels Carrossel** — esteira de fotos e bastidores deslizando sem corte ✅
 
-**Pacote de efeitos** — *em breve*: 1 Scanner Vertical · 2 Scanner Horizontal · 3 Polaroid · 4 Zoom na Boca · 5 Contagem Regressiva ·
-6 Texto Atrás da Cabeça · 7 Carimbo · 8 Checklist · 9 Câmera Foco · 10 Chuva de Manchetes · 11 Mensagens de Chat · 12 Barras de 100 ·
+**Pacote de efeitos**
+- ✅ prontos (fotos de antes e depois): 1 Scanner Vertical · 2 Scanner Horizontal · 3 Polaroid · 4 Zoom na Boca · 5 Contagem Regressiva
+- *em breve* (sobre o vídeo do dentista falando): 6 Texto Atrás da Cabeça · 7 Carimbo · 8 Checklist · 9 Câmera Foco · 10 Chuva de Manchetes · 11 Mensagens de Chat · 12 Barras de 100 ·
 13 Saindo da Moldura · 14 Preto e Branco Dramático · 15 Zoom Seco · 16 Recorte Adesivo · 17 Lupa no Sorriso · 18 Órbita de Pacientes
 
 Exemplo de cada um: `https://github.com/felipereisbr-work/videoscomia/tree/main/exemplos` (modelos/ e efeitos/, mesmo número do menu).
@@ -76,5 +77,7 @@ um trecho mais curto (5 a 15 s) ou gravado em 1080p.
 - Modelo 6 — Reels Planejamento: `modelos/06-reels-planejamento/MODELO.md`
 - Modelo 7 — Reels Protocolo Fotográfico: `modelos/07-reels-protocolo-fotografico/MODELO.md`
 - Modelo 8 — Reels Carrossel: `modelos/08-reels-carrossel/MODELO.md`
+
+- Efeitos 1 a 5: `efeitos/EFEITOS.md`
 
 Fontes (para textos na tela): pasta `fonts/` — use `vc.fonte(nome, tamanho, peso)`.
