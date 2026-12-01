@@ -46,7 +46,7 @@ e aplica o efeito no momento certo da fala. O resultado é um vídeo curto (4 a 
    O comando devolve cada palavra com o tempo em que é falada.
    A grafia pode vir errada; corrija em `correcoes` (ex.: `{"exagiros": "exageros"}`). O tempo das palavras está certo.
 4. Escolha um trecho bom de 4 a 10 s (`inicio`, `fim`), que comece e termine em frase completa, e o momento do efeito,
-   pelo tempo das palavras. Coloque em `destaques` 1 a 3 palavras-chave do trecho: elas aparecem em dourado itálico.
+   pelo tempo das palavras. Coloque em `destaques` 1 ou 2 palavras-chave do trecho (aparecem sozinhas, douradas, em itálico) e em `impacto` 1 ou 2 palavras fortes (sozinhas, douradas, maiúsculas condensadas).
 5. Coloque o efeito em `efeitos` e gere (sem `--palavras`). Leva de 1 a 3 minutos (efeitos com recorte demoram mais).
 6. Confira a folha de quadros. A legenda não pode cobrir o sorriso, e o efeito tem que entrar na palavra certa.
 
