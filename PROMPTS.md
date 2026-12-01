@@ -1,0 +1,231 @@
+# Prompts para copiar (site do aluno)
+
+Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
+
+## Modelo 1 — Reels História (em breve)
+
+```
+VideoClínica IA — modelo 1 (Reels História). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 1 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 2 — Reels História 2 (em breve)
+
+```
+VideoClínica IA — modelo 2 (Reels História 2). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 3 — Reels Momentos (em breve)
+
+```
+VideoClínica IA — modelo 3 (Reels Momentos). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 4 — Reels na Batida (✅ pronto)
+
+**O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Opcional: fotos de lado, close da boca, vídeo do depois rindo, vídeos de bastidor.
+
+```
+VideoClínica IA — modelo 4 (Reels na Batida). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 5 — Caras e Bocas (✅ pronto)
+
+**O que mandar:** 2 a 7 vídeos curtos do depois (sorriso, risada, close da boca) + 1 ou 2 vídeos ou fotos do antes. Opcional: foto de frente do antes e do depois.
+
+```
+VideoClínica IA — modelo 5 (Caras e Bocas). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 6 — Reels Planejamento (✅ pronto)
+
+**O que mandar:** fotos OFICIAIS de antes e depois de frente, sorrindo. Opcional: outras fotos oficiais do depois ou um vídeo do depois.
+
+```
+VideoClínica IA — modelo 6 (Reels Planejamento). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 6 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 7 — Reels Protocolo Fotográfico (✅ pronto)
+
+**O que mandar:** fotos OFICIAIS do protocolo: frontal do antes e do depois (obrigatórias) + lateral direita e esquerda do antes e do depois.
+
+```
+VideoClínica IA — modelo 7 (Reels Protocolo Fotográfico). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 7 com as fotos e vídeos que estou mandando.
+```
+
+## Modelo 8 — Reels Carrossel (✅ pronto)
+
+**O que mandar:** 4 a 10 fotos e vídeos, na ordem: fotos do resultado e vídeos de bastidor, alternando.
+
+```
+VideoClínica IA — modelo 8 (Reels Carrossel). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando.
+```
+
+## Efeitos (em breve)
+
+### Efeito 1 — Scanner Vertical
+
+```
+VideoClínica IA — efeito 1 (Scanner Vertical). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 1 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 2 — Scanner Horizontal
+
+```
+VideoClínica IA — efeito 2 (Scanner Horizontal). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 2 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 3 — Polaroid
+
+```
+VideoClínica IA — efeito 3 (Polaroid). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 3 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 4 — Zoom na Boca
+
+```
+VideoClínica IA — efeito 4 (Zoom na Boca). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 4 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 5 — Contagem Regressiva
+
+```
+VideoClínica IA — efeito 5 (Contagem Regressiva). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 5 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 6 — Texto Atrás da Cabeça
+
+```
+VideoClínica IA — efeito 6 (Texto Atrás da Cabeça). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 6 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 7 — Carimbo
+
+```
+VideoClínica IA — efeito 7 (Carimbo). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 7 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 8 — Checklist
+
+```
+VideoClínica IA — efeito 8 (Checklist). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 8 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 9 — Câmera Foco
+
+```
+VideoClínica IA — efeito 9 (Câmera Foco). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 9 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 10 — Chuva de Manchetes
+
+```
+VideoClínica IA — efeito 10 (Chuva de Manchetes). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 10 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 11 — Mensagens de Chat
+
+```
+VideoClínica IA — efeito 11 (Mensagens de Chat). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 11 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 12 — Barras de 100
+
+```
+VideoClínica IA — efeito 12 (Barras de 100). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 12 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 13 — Saindo da Moldura
+
+```
+VideoClínica IA — efeito 13 (Saindo da Moldura). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 13 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 14 — Preto e Branco Dramático
+
+```
+VideoClínica IA — efeito 14 (Preto e Branco Dramático). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 14 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 15 — Zoom Seco
+
+```
+VideoClínica IA — efeito 15 (Zoom Seco). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 15 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 16 — Recorte Adesivo
+
+```
+VideoClínica IA — efeito 16 (Recorte Adesivo). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 16 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 17 — Lupa no Sorriso
+
+```
+VideoClínica IA — efeito 17 (Lupa no Sorriso). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 17 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 18 — Órbita de Pacientes
+
+```
+VideoClínica IA — efeito 18 (Órbita de Pacientes). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 18 com as fotos e vídeos que estou mandando.
+```
+
+## Menu
+
+```
+VideoClínica IA — menu. Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e me mostre o menu.
+```
