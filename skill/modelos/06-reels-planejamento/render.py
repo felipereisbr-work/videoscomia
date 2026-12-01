@@ -29,58 +29,25 @@ def alinhada(key):
     return np.asarray(enquadra(im, r, W, H, 800, 380, cobrir=False), np.float32)
 A, D = alinhada('antes_frente'), alinhada('depois_frente')
 
-# ---------------- dentes do antes (detecção automática na região da boca; olhos em y=800, distância 380)
-def dentes(img):
-    x0, x1, y0, y1 = 240, 840, 1048, 1368
-    roi = np.clip(img[y0:y1, x0:x1], 0, 255).astype(np.uint8)
-    lab = cv2.cvtColor(roi, cv2.COLOR_RGB2LAB).astype(np.float32); hsv = cv2.cvtColor(roi, cv2.COLOR_RGB2HSV).astype(np.float32)
-    sc = lab[..., 0] / 255 - np.abs(lab[..., 1] - 128) / 40 - np.maximum(lab[..., 2] - 128, 0) / 60 - hsv[..., 1] / 255 * 0.6
-    m = (sc > np.percentile(sc, 85)).astype(np.uint8) * 255
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    n, lb, st, _ = cv2.connectedComponentsWithStats(m)
-    best = max(range(1, n), key=lambda i: st[i][4] - 3 * abs(st[i][0] + st[i][2] / 2 - 300), default=None) if n > 1 else None
-    if best is None or st[best][4] < 1500: return None
-    ys, xs = np.nonzero(lb == best); bx0, bx1 = xs.min(), xs.max()
-    cols = np.arange(bx0, bx1 + 1); top = np.array([ys[xs == c].min() if (xs == c).any() else np.nan for c in cols])
-    ok = ~np.isnan(top); c2 = np.polyfit(cols[ok], top[ok], 2)
-    return dict(x0=bx0 + x0, x1=bx1 + x0, cx=(bx0 + bx1) / 2 + x0, top=lambda x: np.polyval(c2, x - x0) + y0,
-                bot=int(np.percentile(ys, 60)) + y0)
-T = dentes(A)
-if T is None:
-    avisos.append('não consegui achar os dentes na foto do antes — usei o desenho padrão')
-    T = dict(x0=380, x1=700, cx=540, top=lambda x: 1185 + 0.0004 * (x - 540) ** 2, bot=1250)
-span = (T['x1'] - T['x0']) * 0.96; wc = span / (2 * (1 + .62 + .38 + .25))
-PROP = [.25, .38, .62, 1.0, 1.0, .62, .38, .25]; FDI = ['14', '13', '12', '11', '21', '22', '23', '24']
-CANINE = [False, True, False, False, False, False, True, False]; HREL = [.72, .86, .82, 1.0, 1.0, .82, .86, .72]
-xs = [T['cx'] - span / 2]
-for p_ in PROP: xs.append(xs[-1] + p_ * wc)
-
-def tooth(x0, x1, yt, yb, canine):
-    w = x1 - x0; neck = 0.12 * w; r = 0.22 * w; h = yb - yt; pts = []
-    for k in range(13):
-        u = k / 12; pts.append((x0 + neck + (w - 2 * neck) * u, yt + h * 0.12 * (1 - np.sin(np.pi * u)) - h * 0.02))
-    for k in range(1, 9):
-        u = k / 8; pts.append((x1 - neck * (1 - u) ** 1.5, yt + h * (0.08 + 0.80 * u)))
-    for k in range(17):
-        u = k / 16; x = x1 - w * u
-        if canine: y = yb - h * 0.10 * abs(1 - 2 * u) ** 1.2
-        else: e = min(u, 1 - u); y = yb - (r * 0.9) * max(0, 1 - e * w / r) ** 2
-        pts.append((x, y))
-    for k in range(1, 9):
-        u = k / 8; pts.append((x0 + neck * u ** 1.5, yb - h * (0.12 + 0.80 * u)))
-    return np.array(pts, np.float32)
-hc = min(wc * 1.2, max(30, T['bot'] - T['top'](T['cx']) + 8))
-SHA, DES = [], []
-for i in range(8):
-    a, b = xs[i], xs[i + 1]; xm = (a + b) / 2; yt = T['top'](xm)
-    SHA.append(tooth(a, b, yt, yt + hc * HREL[i] * (0.93 + 0.1 * ((i * 7) % 3) / 2), CANINE[i]))     # antes: irregular
-    ytd = T['top'](T['cx']) + 0.0006 * (xm - T['cx']) ** 2                                                  # desenho: simétrico
-    DES.append(tooth(a, b, ytd, ytd + hc * HREL[i] * 1.05, CANINE[i]))
+# ---------------- dentes do antes: mapeamento automático (lib/dentes.py) ou correção manual do Claude ("dentes" no material)
+import dentes as DT
+from dentes import contorno as tooth
+MP = DT.mapear(A, cfg.get('dentes'))
+if len(sys.argv) > 3 and sys.argv[3] == '--conferir':      # só gera a imagem de conferência e sai
+    out = os.path.splitext(OUT)[0] + '_dentes.jpg'; DT.conferencia(A, MP, out)
+    print(json.dumps({'conferencia': out, 'ok': MP.get('ok', False)}, ensure_ascii=False)); sys.exit()
+if not MP.get('ok'):
+    sys.exit('não consegui mapear os dentes do antes: rode com --conferir, olhe a imagem e passe "dentes" no material.json')
+ORD = ['11', '21', '12', '22', '13', '23', '14', '24']
+byd = {t[0]: t for t in MP['dentes']}; byp = {t[0]: t for t in MP['desenho']}
+FDI = [f for f in ORD if f in byd and f in byp]
+SHA = [tooth(*byd[f][1:5], f[1] == '3') for f in FDI]
+DES = [tooth(*byp[f][1:5], f[1] == '3') for f in FDI]
 def smile_arc(sh):
-    xs_ = [s[:, 0].mean() for s in sh]; ys_ = [s[:, 1].max() for s in sh]
-    c = np.polyfit(xs_, ys_, 2); xx = np.linspace(xs_[0] - 25, xs_[-1] + 25, 60); return np.stack([xx, np.polyval(c, xx)], 1).astype(np.float32)
-ARC = smile_arc(DES); MC = (T['cx'], T['top'](T['cx']) + hc * 0.5)
-COM = (T['x0'] - 0.3 * wc, T['x1'] + 0.3 * wc)            # comissuras (aprox.)
+    xs_ = [s_[:, 0].mean() for s_ in sh]; ys_ = [s_[:, 1].max() for s_ in sh]
+    c = np.polyfit(xs_, ys_, 2); xx = np.linspace(min(xs_) - 25, max(xs_) + 25, 60); return np.stack([xx, np.polyval(c, xx)], 1).astype(np.float32)
+ARC = smile_arc(DES); MC = MP['boca']
+COM = (MP['extremos'][0] - 0.3 * MP['largura_central'], MP['extremos'][1] + 0.3 * MP['largura_central'])
 
 # ---------------- desenho
 def cam(t):
@@ -143,8 +110,8 @@ def frame(t):
         p = tf(np.float32([[MC[0] + 8, 540]]), z, cx, cy)[0]; it.append(('LINHA MÉDIA', p[0], p[1], fms, GOLD, P(t, B(2), B(2) + .2) * la, 'ls'))
         p = tf(np.float32([[COM[1], MC[1] + 120]]), z, cx, cy)[0]; it.append(('ARCO DO SORRISO', p[0], p[1], fms, GOLD, P(t, B(4), B(4) + .2) * la, 'rs'))
         mo = eio(P(t, B(12), B(13) + 0.2))
-        for k, idx in enumerate([3, 4, 2, 5, 1, 6, 0, 7]):                     # um dente por batida
-            st = B(6) + k * (B(7) - B(6)) * 0.75; u = eio(P(t, st, st + 0.32))
+        for k, idx in enumerate(range(len(FDI))):                              # um dente por batida (centrais primeiro)
+            st = B(6) + k * (B(12) - B(6) - 0.5) / max(1, len(FDI)); u = eio(P(t, st, st + 0.32))
             if u <= 0: continue
             shp = SHA[idx] * (1 - mo) + DES[idx] * mo; col = tuple(int(WHITE[c] + (GOLD[c] - WHITE[c]) * mo) for c in range(3)); q = tf(shp, z, cx, cy)
             if mo > 0:

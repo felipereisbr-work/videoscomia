@@ -27,6 +27,8 @@ avisos = []
 # ---------------- linha do tempo em batidas (4 = um compasso)
 PLANO = [('d', 4, .04), ('d', 4, 0), ('d', 4, .05), ('a', 2, 0), ('a', 2, 0), ('d', 4, .05), ('d', 2, 0), ('d', 2, 0), ('d', 4, .04), ('split', 5, 0)]
 B, T0, m = grade(cfg['musica'], 0, sum(p[1] for p in PLANO) + 2)
+if B(1) - B(0) > 0.75:                                  # batida lenta: takes de 2 e 1 batida (cada take ~1 s ou mais)
+    PLANO = [(k, max(1, (n + 1) // 2), a) for k, n, a in PLANO]
 segs = []; i = 0; di = 0; ai = 0
 for kind, nb, push_amt in PLANO:
     a, b = B(i), B(i + nb); n = int((b - a) * FPS) + 2

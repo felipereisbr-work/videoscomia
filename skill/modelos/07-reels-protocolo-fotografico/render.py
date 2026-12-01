@@ -133,17 +133,20 @@ def frame(t):
                 f = paste(f, THUMB[kk], tx, ty - 500 * eio(P(t, B(9), B(10))), 1 - P(t, B(9), B(10)))
             it.append(('E AGORA, O DEPOIS', W / 2, 960, fh, WHITE, P(t, B(9) - .2, B(9)) * (1 - P(t, B(10) - .1, B(10))), 'ms'))
     elif t < B(G0 + 4):
-        f = np.zeros((H, W, 3), np.float32) + 12; g = B(G0)
+        f = np.zeros((H, W, 3), np.float32) + 12; g = B(G0); top = GY[ANG[0]]
+        f[top - 30:GY[ANG[-1]] + CH + 50, 538:542] = np.array(GOLD, np.float32) * P(t, g + .4, g + .7)
         for row, a in enumerate(ANG):
             gy = GY[a]
             for side in ('antes', 'depois'):
                 st = g + 0.45 + row * 0.18 + (0.09 if side == 'depois' else 0); al = eio(P(t, st, st + 0.25))
                 f = paste(f, CARD[(side, a)], GX[side], gy + (1 - al) * 60, al)
-            it.append((LABEL[a], W / 2, gy + CH + 34, flab, GOLD, P(t, g + .45 + row * .18, g + .7 + row * .18), 'ms'))
-        top = GY[ANG[0]]
+            la = P(t, g + .45 + row * .18, g + .7 + row * .18)
+            if la > 0:                                   # fundo escuro atrás do rótulo: a linha dourada não passa por cima da letra
+                tw = int(flab.getlength(LABEL[a])) + 28; y_ = gy + CH + 10
+                f[y_:y_ + 34, 540 - tw // 2:540 + tw // 2] = f[y_:y_ + 34, 540 - tw // 2:540 + tw // 2] * (1 - la) + 12 * la
+            it.append((LABEL[a], W / 2, gy + CH + 34, flab, GOLD, la, 'ms'))
         it.append(('ANTES', GX['antes'] + CW / 2, top - 50, fcol, WHITE, P(t, g + .4, g + .7), 'ms'))
         it.append(('DEPOIS', GX['depois'] + CW / 2, top - 50, fcol, WHITE, P(t, g + .4, g + .7), 'ms'))
-        f[top - 30:GY[ANG[-1]] + CH + 50, 538:542] = np.array(GOLD, np.float32) * P(t, g + .4, g + .7)
     else:
         g = B(G0 + 4); z = 1 + 0.05 * P(t, g, END)
         M = np.float32([[z, 0, W / 2 - 540 * z], [0, z, H / 2 - 900 * z]]); f = cv2.warpAffine(FIN, M, (W, H), borderMode=cv2.BORDER_REFLECT)

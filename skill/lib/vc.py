@@ -138,7 +138,7 @@ def batidas(path):
     y, sr = librosa.load(path, sr=22050, mono=True)
     tempo, fr = librosa.beat.beat_track(y=y, sr=sr)
     bt = librosa.frames_to_time(fr, sr=sr); tempo = float(np.atleast_1d(tempo)[0])
-    while tempo > 175:                                       # batida dobrada: usa uma sim, outra não
+    while tempo > 120:          # REGRA: troca de take nunca rápida demais — batida de no mínimo 0,5 s (take de 2 batidas >= 1 s)
         bt = bt[::2]; tempo /= 2
     rms = librosa.feature.rms(y=y)[0]; tr = librosa.frames_to_time(np.arange(len(rms)), sr=sr)
     return dict(bpm=tempo, batidas=[float(b) for b in bt], rms_t=tr, rms=rms, dur=len(y) / sr)
@@ -202,7 +202,7 @@ def centro_boca(img, r, manual=None):
         return fx * img.width, fy * img.height, fw * img.width
     if r is None: return img.width / 2, img.height * 0.55, img.width * 0.35
     if r['nota'] >= 3:                                   # rosto de frente com os dois olhos
-        (ex, ey), d = r['olhos'], r['dist']; return ex, ey + 1.1 * d, 1.05 * d
+        (ex, ey), d = r['olhos'], r['dist']; return ex, ey + 1.0 * d, 1.05 * d
     x, y, w, h = r['box']; return x + w / 2, y + h * 0.80, w * 0.50
 
 # ------------------------------------------------------------------ batidas -> linha do tempo

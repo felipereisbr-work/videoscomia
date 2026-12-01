@@ -49,7 +49,9 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
      ocupar a tela toda (`vc.em_pe`). Avise o usuário em uma frase: "sua foto da boca está na horizontal, vou girar
      pra ela ocupar a tela toda". Não é problema e não precisa pedir outra foto.
    - Se a foto obrigatória de frente for horizontal, peça a mesma foto na vertical.
-6. Formato de saída: vertical 1080x1920, 30 fps, áudio em -14 LUFS (os scripts já fazem isso).
+6. **Troca de take com tempo mínimo.** Nada de cortes rápidos demais: cada take fica pelo menos ~1 s na tela
+   (os scripts usam no máximo 120 batidas por minuto; música mais rápida é cortada em uma batida sim, outra não).
+7. Formato de saída: vertical 1080x1920, 30 fps, áudio em -14 LUFS (os scripts já fazem isso).
 
 ## Passo a passo (todo modelo)
 
