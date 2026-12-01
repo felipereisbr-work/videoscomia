@@ -100,10 +100,13 @@ def main():
     try: hist = json.load(open(hist_p))
     except Exception: hist = {}
     usadas = set(hist.get(pasta, []))
-    livres = [c for c in cand if os.path.basename(c[0]) not in usadas] or cand
-    if len(livres) == len(cand): usadas = set()
+    ultima = hist.get('_ultima', {}).get(pasta)
+    livres = [c for c in cand if os.path.basename(c[0]) not in usadas]
+    if not livres:                                     # rodada completa: recomeça, sem repetir a última
+        usadas = set(); livres = [c for c in cand if os.path.basename(c[0]) != ultima] or cand
     random.shuffle(livres)
 
+    aviso = None
     for path, url in livres:
         if url and not os.path.exists(path):
             os.makedirs(os.path.dirname(path), exist_ok=True); urllib.request.urlretrieve(url, path)
@@ -111,11 +114,13 @@ def main():
         if dur >= minimo: break
     else:
         path, url = max(livres, key=lambda c: duracao(c[0]) if os.path.exists(c[0]) else 0); dur = duracao(path)
+        aviso = f'nenhuma faixa da pasta tem {minimo:g} s; usei a mais longa ({dur:.1f} s) — repetir/emendar a faixa ou encurtar o vídeo'
 
-    usadas.add(os.path.basename(path)); hist[pasta] = sorted(usadas)
+    usadas.add(os.path.basename(path)); hist[pasta] = sorted(usadas); hist.setdefault('_ultima', {})[pasta] = os.path.basename(path)
     json.dump(hist, open(hist_p, 'w'))
     res = {'pasta': pasta, 'arquivo': os.path.basename(path), 'caminho': path, 'duracao_s': round(dur, 2),
            'faixas_na_pasta': len(cand), 'ja_usadas_nesta_rodada': len(usadas)}
+    if aviso: res['aviso'] = aviso
 
     if '--batidas' in a:
         import numpy as np, librosa
