@@ -15,6 +15,8 @@ if '--fala' in sys.argv:          # modelos/efeitos com o dentista falando: tran
     need.update({'pywhispercpp': 'pywhispercpp', 'onnxruntime': 'onnxruntime'})
 if '--3d' in sys.argv:            # foto 3D, malha 3D do rosto, recorte em vídeo
     need.update({'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe'})
+if '--extras' in sys.argv:        # melhorar foto, dentes um a um, quem fala
+    need.update({'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe', 'sherpa_onnx': 'sherpa-onnx', 'pywhispercpp': 'pywhispercpp'})
 falta = []
 for mod, pk in need.items():
     try: importlib.import_module(mod)

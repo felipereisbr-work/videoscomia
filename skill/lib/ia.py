@@ -47,7 +47,7 @@ def transcrever(video, idioma='pt'):
     os.makedirs(CACHE, exist_ok=True)
     subprocess.run([FF, '-nostdin', '-v', 'error', '-y', '-i', video, '-vn', '-ar', '16000', '-ac', '1', wav], check=True)
     from pywhispercpp.model import Model
-    m = Model(modelo('ggml-base.bin'), n_threads=max(2, os.cpu_count() or 2), print_progress=False, print_realtime=False,
+    m = Model(modelo(globals().get('_WMODEL', 'ggml-base.bin')), n_threads=max(2, os.cpu_count() or 2), print_progress=False, print_realtime=False,
               language=idioma, token_timestamps=True, max_len=1, split_on_word=True, redirect_whispercpp_logs_to=None)
     out = []
     for s in m.transcribe(wav):
@@ -143,3 +143,112 @@ def _fecha():
     try:
         if '_FM' in globals(): _FM.close()
     except Exception: pass
+
+# ------------------------------------------------------------------ 1) melhorar foto (Real-ESRGAN)
+def melhorar_foto(rgb, max_lado=2200, tile=256):
+    """Deixa foto escura/granulada/pequena mais nítida (Real-ESRGAN x4) e devolve no tamanho original x2 (até max_lado).
+    Fotos grandes são reduzidas antes, então funciona com foto de celular. ~10-40 s por foto."""
+    import onnxruntime as ort
+    global _ESR
+    if '_ESR' not in globals(): _ESR = ort.InferenceSession(modelo('realesr-general-x4v3.onnx'), providers=['CPUExecutionProvider'])
+    img = np.asarray(rgb, np.float32) / 255; h, w = img.shape[:2]
+    s = min(1.0, (max_lado / 4) / max(h, w)) * 2         # entrada ~1/2 do tamanho final
+    s = min(s, 1.0); small = cv2.resize(img, (max(8, int(w * s)), max(8, int(h * s))), interpolation=cv2.INTER_AREA) if s < 1 else img
+    sh, sw = small.shape[:2]; out = np.zeros((sh * 4, sw * 4, 3), np.float32); pad = 12
+    for y in range(0, sh, tile):
+        for x in range(0, sw, tile):
+            y0, x0 = max(0, y - pad), max(0, x - pad); y1, x1 = min(sh, y + tile + pad), min(sw, x + tile + pad)
+            t = _ESR.run(None, {'input': small[y0:y1, x0:x1].transpose(2, 0, 1)[None].astype(np.float32)})[0][0].transpose(1, 2, 0)
+            oy, ox = (y - y0) * 4, (x - x0) * 4; hh, ww = min(tile, sh - y) * 4, min(tile, sw - x) * 4
+            out[y * 4:y * 4 + hh, x * 4:x * 4 + ww] = t[oy:oy + hh, ox:ox + ww]
+    k = min(2.0, max_lado / max(h, w)); out = cv2.resize(out, (int(w * k), int(h * k)), interpolation=cv2.INTER_AREA)
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
+
+# ------------------------------------------------------------------ 2) dentes um a um (Segment Anything + malha do rosto)
+_UPI = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308]; _LOI = [95, 88, 178, 87, 14, 317, 402, 318, 324]
+def dentes_sam(rgb, pontos=21):
+    """Contorno REAL de cada dente de cima visível na foto. Devolve lista de máscaras (bool, tamanho da foto), da esquerda p/ direita.
+    Usa a malha do rosto para achar a boca e o Segment Anything para recortar dente por dente (~12 s por foto)."""
+    import onnxruntime as ort
+    global _SE, _SD
+    if '_SE' not in globals():
+        _SE = ort.InferenceSession(modelo('sam_vit_b-encoder-quant.onnx'), providers=['CPUExecutionProvider'])
+        _SD = ort.InferenceSession(modelo('sam_vit_b-decoder-quant.onnx'), providers=['CPUExecutionProvider'])
+    img = np.asarray(rgb, np.uint8); H_, W_ = img.shape[:2]; M = malha(img)
+    if M is None: return []
+    P = M[0][:, :2]; x0, y0 = P[[61, 291, 0, 17]].min(0); x1, y1 = P[[61, 291, 0, 17]].max(0)
+    S = int((x1 - x0) * 1.5); bx0, by0 = int((x0 + x1) / 2 - S / 2), int((y0 + y1) / 2 - S / 2)
+    crop = cv2.copyMakeBorder(img, S, S, S, S, cv2.BORDER_REFLECT)[by0 + S:by0 + 2 * S, bx0 + S:bx0 + 2 * S]
+    x = (cv2.resize(crop, (1024, 1024)).astype(np.float32) - [123.675, 116.28, 103.53]) / [58.395, 57.12, 57.375]
+    e = _SE.run(None, {_SE.get_inputs()[0].name: x.transpose(2, 0, 1)[None].astype(np.float32)})[0]; k = 1024 / S
+    up, lo = P[_UPI], P[_LOI]; L, R = P[78], P[308]; xs = np.linspace(L[0], R[0], 60)
+    upy = np.interp(xs, *zip(*sorted(zip(up[:, 0], up[:, 1])))); loy = np.interp(xs, *zip(*sorted(zip(lo[:, 0], lo[:, 1]))))
+    ms = []
+    for fx in np.linspace(0.08, 0.92, pontos):
+        xx = L[0] + (R[0] - L[0]) * fx; yu = np.interp(xx, xs, upy); yl = np.interp(xx, xs, loy)
+        if yl - yu < 4: continue
+        yy = yu + (yl - yu) * 0.3
+        p = np.array([[[(xx - bx0) * k, (yy - by0) * k], [0, 0]]], np.float32)
+        _, iou, lr = _SD.run(None, {'image_embeddings': e, 'point_coords': p, 'point_labels': np.array([[1, -1]], np.float32),
+                                    'mask_input': np.zeros((1, 1, 256, 256), np.float32), 'has_mask_input': np.zeros(1, np.float32),
+                                    'orig_im_size': np.array([1024, 1024], np.float32)})
+        mk = cv2.resize(lr[0][0], (S, S)) > 0
+        a = mk.sum()
+        if a < 0.002 * S * S or a > 0.05 * S * S or iou[0][0] < 0.6: continue
+        cs, _ = cv2.findContours(mk.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(cs, key=cv2.contourArea)
+        if cv2.contourArea(c) / max(1.0, cv2.contourArea(cv2.convexHull(c))) < 0.85: continue      # forma de dente (sem lábio/gengiva junto)
+        if any((mk & m).sum() > 0.4 * min(a, m.sum()) for m in ms): continue
+        ms.append(mk)
+    out = []
+    for mk in ms:                                         # volta para o tamanho da foto
+        full = np.zeros((H_, W_), bool); ya, xa = max(0, by0), max(0, bx0); yb, xb = min(H_, by0 + S), min(W_, bx0 + S)
+        full[ya:yb, xa:xb] = mk[ya - by0:yb - by0, xa - bx0:xb - bx0]; out.append(full)
+    return sorted(out, key=lambda m: np.nonzero(m)[1].mean())
+
+# ------------------------------------------------------------------ 3) câmera lenta suave (fluxo óptico)
+def interpolar(a, b, n):
+    """n quadros intermediários entre a e b, seguindo o movimento (fluxo óptico DIS do OpenCV) — câmera lenta sem 'fantasma'."""
+    ga, gb = (cv2.cvtColor(np.asarray(x, np.uint8), cv2.COLOR_RGB2GRAY) for x in (a, b))
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    fab = dis.calc(ga, gb, None); fba = dis.calc(gb, ga, None)
+    h, w = ga.shape; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); out = []
+    for i in range(1, n + 1):
+        t = i / (n + 1)
+        wa = cv2.remap(np.asarray(a, np.float32), xx - fba[..., 0] * t, yy - fba[..., 1] * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        wb = cv2.remap(np.asarray(b, np.float32), xx - fab[..., 0] * (1 - t), yy - fab[..., 1] * (1 - t), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        out.append(wa * (1 - t) + wb * t)
+    return out
+
+# ------------------------------------------------------------------ 4) voz limpa (RNNoise)
+def limpar_voz(video, saida_wav=None):
+    """Tira ruído de fundo (ar-condicionado, rua, eco leve) da voz. Devolve o caminho de um .wav limpo."""
+    from vc import FF
+    saida_wav = saida_wav or os.path.join(CACHE, 'voz_' + hashlib.md5(os.path.abspath(video).encode()).hexdigest()[:8] + '.wav')
+    m = modelo('rnnoise-sh.rnnn').replace(':', '\\:')
+    subprocess.run([FF, '-nostdin', '-v', 'error', '-y', '-i', video, '-vn', '-ac', '1', '-ar', '48000',
+                    '-af', f"highpass=f=80,arnndn=m='{m}':mix=0.92,afftdn=nf=-30,loudnorm=I=-16:TP=-1.5", saida_wav], check=True)
+    return saida_wav
+
+# ------------------------------------------------------------------ 5) transcrição precisa (Whisper small)
+def transcrever_preciso(video, idioma='pt'):
+    """Igual a transcrever(), com o Whisper small: erra menos a grafia, ~3x mais lento."""
+    global _WMODEL
+    _WMODEL = 'ggml-small.bin'
+    try: return transcrever(video, idioma)
+    finally: _WMODEL = 'ggml-base.bin'
+
+# ------------------------------------------------------------------ 6) quem está falando
+def falantes(video, n=None):
+    """Separa quem fala em cada trecho: [{"t0": s, "t1": s, "falante": 0}, ...]. n = número de pessoas (se souber)."""
+    import sherpa_onnx
+    from vc import FF
+    raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-i', video, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout
+    audio = np.frombuffer(raw, np.float32)
+    cfg = sherpa_onnx.OfflineSpeakerDiarizationConfig(
+        segmentation=sherpa_onnx.OfflineSpeakerSegmentationModelConfig(
+            pyannote=sherpa_onnx.OfflineSpeakerSegmentationPyannoteModelConfig(model=modelo('pyannote-segmentation-3-0.onnx'))),
+        embedding=sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=modelo('3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx')),
+        clustering=sherpa_onnx.FastClusteringConfig(num_clusters=n if n else -1, threshold=0.6),
+        min_duration_on=0.3, min_duration_off=0.4)
+    sd = sherpa_onnx.OfflineSpeakerDiarization(cfg)
+    return [{'t0': round(r.start, 2), 't1': round(r.end, 2), 'falante': r.speaker} for r in sd.process(audio).sort_by_start_time()]
