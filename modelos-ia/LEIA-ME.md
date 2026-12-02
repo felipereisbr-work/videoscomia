@@ -14,3 +14,5 @@ A skill junta as partes e confere o `SHA256SUMS` sozinha (`lib/ia.py`).
 - `ggml-small.bin` — Whisper small (OpenAI, MIT): transcrição mais precisa (mais lenta que a base).
 - `pyannote-segmentation-3-0.onnx` (MIT) + `3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx` (Apache-2.0): quem está falando (dentista x paciente).
 - `rnnoise-sh.rnnn` — RNNoise (BSD): tira ruído da voz (filtro arnndn do ffmpeg).
+- `hand_landmarker.task` — MediaPipe Hand Landmarker (Google, Apache-2.0): 21 pontos de cada mão (efeitos que saem da mão).
+- `hair_segmenter.tflite` — MediaPipe Hair Segmenter (Google, Apache-2.0): recorte fino do cabelo.
