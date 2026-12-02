@@ -173,7 +173,7 @@ def ancora():
         x, y, w, h = rosto_video()['box']; a = np.array([x + w / 2, y + h * 2.1, w * 0.95, 0.0, y + h * 0.8], np.float32)
     _tr['anc'] = a if _tr['anc'] is None else _tr['anc'] * 0.7 + a * 0.3
     return _tr['anc']
-def card3d(f, img, cs, a, brilho=1.0, desf=0.0, alpha=1.0):
+def card3d(f, img, cs, a, brilho=1.0, desf=0.0, alpha=1.0, atras=None):
     """cola o card (RGBA) nos 4 cantos projetados cs (sup-esq, sup-dir, inf-dir, inf-esq)."""
     x0, y0 = np.floor(cs.min(0)).astype(int) - 2; x1, y1 = np.ceil(cs.max(0)).astype(int) + 2
     xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
@@ -182,6 +182,7 @@ def card3d(f, img, cs, a, brilho=1.0, desf=0.0, alpha=1.0):
     pt = cv2.warpPerspective(img, M, (xb - xa, yb - ya), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
     if desf > 0.4: pt = cv2.GaussianBlur(pt, (0, 0), desf)
     al = pt[..., 3:4] / 255 * alpha
+    if atras is not None: al = al * (1 - atras[ya:yb, xa:xb, None])          # a pessoa fica na frente do card
     sh = cv2.GaussianBlur(np.roll(np.roll(al[..., 0], 10, 0), 6, 1), (0, 0), 7)[..., None] * 0.35
     reg = f[ya:yb, xa:xb]; reg = reg * (1 - sh); f[ya:yb, xa:xb] = reg * (1 - al) + pt[..., :3] * brilho * al
     return f
@@ -376,9 +377,7 @@ def frame_antes_mascara(t, f, mask):
             for z, cs, dz, k, v in sorted(cards, key=lambda c: -c[0]):
                 if v <= 0.01: continue
                 img = e['_fotos'][k]; br = 1 - 0.38 * dz; bl = 3.2 * dz if dz > 0.5 else 0
-                if z > 0 and v > 0.6:                          # atrás do corpo: a pessoa fica na frente
-                    tmp = card3d(f.copy(), img, cs, 1, br, bl, min(1, v * 1.6)); f = tmp * (1 - mask[..., None]) + f * mask[..., None]
-                else: f = card3d(f, img, cs, 1, br, bl, min(1, v * 1.6))
+                f = card3d(f, img, cs, 1, br, bl, min(1, v * 1.6), mask if (z > 0 and v > 0.6) else None)   # atrás do corpo: a pessoa na frente
     return f
 
 _mk = {'i': -9, 'm': None}

@@ -24,6 +24,7 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 6. **Reels Planejamento** — animação do planejamento digital do sorriso + revelação do depois ✅
 7. **Reels Protocolo Fotográfico** — visor de câmera "tirando" as fotos do protocolo, antes e depois ✅
 8. **Reels Carrossel** — esteira de fotos e bastidores deslizando sem corte ✅
+9. **Atendimento 3 Telas** — abre com 3 telas ao mesmo tempo (dentista · boca · reação), atendimento na batida e a reação do paciente no espelho ✅
 
 **Pacote de efeitos**
 - ✅ com fotos de antes e depois: 1 Scanner Vertical · 2 Scanner Horizontal · 3 Polaroid · 4 Zoom na Boca · 5 Contagem Regressiva
@@ -84,6 +85,7 @@ um trecho mais curto (5 a 15 s) ou gravado em 1080p.
 - Modelo 6 — Reels Planejamento: `modelos/06-reels-planejamento/MODELO.md`
 - Modelo 7 — Reels Protocolo Fotográfico: `modelos/07-reels-protocolo-fotografico/MODELO.md`
 - Modelo 8 — Reels Carrossel: `modelos/08-reels-carrossel/MODELO.md`
+- Modelo 9 — Atendimento 3 Telas: `modelos/09-atendimento-3-telas/MODELO.md`
 
 - Efeitos 1 a 19: `efeitos/EFEITOS.md`
 

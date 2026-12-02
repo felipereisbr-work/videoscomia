@@ -133,7 +133,11 @@ def clipe(path, ss, n, speed=1.0, size=(W, H), gray=False):
     return out
 
 # ------------------------------------------------------------------ música
+_BAT = {}
 def batidas(path):
+    if path in _BAT: return dict(_BAT[path], batidas=list(_BAT[path]['batidas']))
+    _BAT[path] = _batidas(path); return dict(_BAT[path], batidas=list(_BAT[path]['batidas']))
+def _batidas(path):
     import librosa
     y, sr = librosa.load(path, sr=22050, mono=True)
     tempo, fr = librosa.beat.beat_track(y=y, sr=sr)
