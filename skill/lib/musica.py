@@ -100,13 +100,16 @@ def main():
     if not a or a[0] == '--pastas':
         print(json.dumps({'pastas': pastas}, ensure_ascii=False, indent=1)); return
     pasta = resolver(a[0], pastas)
-    minimo = float(a[a.index('--duracao') + 1]) if '--duracao' in a else 0
+    minimo = float(a[a.index('--duracao') + 1]) if '--duracao' in a else 25   # faixas muito curtas (13–22 s) não cabem nos modelos
 
     if d:
         cand = [(p, None) for p in arquivos_git(d, pasta)]
     else:
         cand = arquivos_api(pasta)
     if not cand: sys.exit(json.dumps({'erro': f'pasta musicas/{pasta} está vazia'}, ensure_ascii=False))
+    if d and minimo:                                   # só entram na rodada as faixas com a duração mínima
+        longas = [c for c in cand if duracao(c[0]) >= minimo]
+        if longas: cand = longas
 
     # variar: sorteia entre as não usadas; quando todas já foram usadas, recomeça a rodada
     hist_p = os.path.join(CACHE, 'usadas.json')

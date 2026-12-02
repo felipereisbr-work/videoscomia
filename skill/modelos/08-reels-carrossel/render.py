@@ -51,7 +51,7 @@ B, T0, m = grade(cfg['musica'], 4, 8)
 beat = B(1) - B(0)
 SPEED = PW / (4.5 * beat)                       # cada painel atravessa em ~4,5 batidas
 DUR = (len(PAN) * PW - W) / SPEED
-DUR = max(8.0, min(DUR, 30.0)); SPEED = (len(PAN) * PW - W) / DUR
+DUR = max(8.0, min(DUR, 30.0, m['dur'] - T0 - 0.3)); SPEED = (len(PAN) * PW - W) / DUR   # nunca passa do fim da música
 END = T0 + DUR
 RD = {}
 

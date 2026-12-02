@@ -137,8 +137,8 @@ af = (f"[1:a]atrim={T0:.3f}:{END:.3f},asetpts=N/SR/TB,volume='if(between(t,{r0 +
       f"afade=t=out:st={dur - 1.2:.2f}:d=1.2[m]")
 if tem_audio and som > 0:
     af += (f";[2:a]atrim={REA['inicio']:.3f}:{REA['inicio'] + R_DUR:.3f},asetpts=N/SR/TB,highpass=f=80,volume={som},"
-           f"afade=t=in:d=0.3,afade=t=out:st={R_DUR - 0.5:.2f}:d=0.5,adelay={int(r0 * 1000)}:all=1[v];[m][v]amix=inputs=2:normalize=0[mx];[mx]loudnorm=I=-14:TP=-1[a]")
-else: af += ';[m]loudnorm=I=-14:TP=-1[a]'
+           f"afade=t=in:d=0.3,afade=t=out:st={R_DUR - 0.5:.2f}:d=0.5,adelay={int(r0 * 1000)}:all=1[v];[m][v]amix=inputs=2:normalize=0[mx];[mx]loudnorm=I=-14:TP=-1,apad[a]")
+else: af += ';[m]loudnorm=I=-14:TP=-1,apad[a]'
 subprocess.run([FF, '-nostdin', '-v', 'error', '-y', '-i', VID, '-i', cfg['musica']] + (['-i', Pth(REA['arquivo'])] if tem_audio and som > 0 else []) +
                ['-filter_complex', af, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT], check=True)
 print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(dur, 2), 'bpm': round(m['bpm'], 1), 'reacao_s': [round(r0, 1), round(r1, 1)],

@@ -161,7 +161,7 @@ def encoder(out, musica, t0, dur, fade=0.6):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     return subprocess.Popen([FF, '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                              '-ss', f'{t0:.3f}', '-t', f'{dur:.3f}', '-i', musica,
-                             '-af', f'afade=t=out:st={max(0, dur - fade):.3f}:d={fade},loudnorm=I=-14:TP=-1',
+                             '-af', f'apad,afade=t=out:st={max(0, dur - fade):.3f}:d={fade},loudnorm=I=-14:TP=-1',   # apad: música curta não corta o vídeo
                              '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
                              '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 
@@ -216,6 +216,8 @@ def grade(musica, antes, depois, cauda=0.0, max_bpm=None):
     m = batidas(musica); bt = m['batidas']
     while max_bpm and m['bpm'] > max_bpm:
         bt = bt[::2]; m['bpm'] /= 2; m['batidas'] = bt
+    if len(bt) < antes + depois and m['bpm'] * 2 <= 130:          # música lenta e curta: conta no tempo dobrado (batida ~0,5 s ou mais)
+        bt = sorted(bt + [(a + b) / 2 for a, b in zip(bt, bt[1:])]); m['bpm'] *= 2; m['batidas'] = bt
     if len(bt) < antes + depois: raise SystemExit('música curta demais para o modelo — rode musica.py de novo')
     j = melhor_drop(m, antes, depois)
     B = lambda i: bt[j - antes + i] if 0 <= j - antes + i < len(bt) else bt[-1] + (j - antes + i - len(bt) + 1) * (bt[-1] - bt[-2])
