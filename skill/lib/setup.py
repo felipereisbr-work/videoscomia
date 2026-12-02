@@ -13,6 +13,8 @@ def pip(*pk):
 need = {'librosa': 'librosa', 'cv2': 'opencv-python-headless', 'pillow_heif': 'pillow-heif', 'PIL': 'pillow', 'numpy': 'numpy'}
 if '--fala' in sys.argv:          # modelos/efeitos com o dentista falando: transcrição + recorte da pessoa
     need.update({'pywhispercpp': 'pywhispercpp', 'onnxruntime': 'onnxruntime'})
+if '--3d' in sys.argv:            # foto 3D, malha 3D do rosto, recorte em vídeo
+    need.update({'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe'})
 falta = []
 for mod, pk in need.items():
     try: importlib.import_module(mod)

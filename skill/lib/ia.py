@@ -86,3 +86,60 @@ class Recorte:
 
 if __name__ == '__main__':      # python3 ia.py transcrever video.mov  -> imprime as palavras
     if sys.argv[1] == 'transcrever': print(json.dumps(transcrever(sys.argv[2]), ensure_ascii=False))
+
+# ------------------------------------------------------------------ 3D: profundidade, malha do rosto, recorte em vídeo
+def profundidade(rgb):
+    """Mapa de profundidade 0..1 (1 = mais perto) da foto, no tamanho da foto. Depth Anything V2 Small."""
+    import onnxruntime as ort
+    global _DEP
+    if '_DEP' not in globals(): _DEP = ort.InferenceSession(modelo('depth_anything_v2_vits.onnx'), providers=['CPUExecutionProvider'])
+    h, w = rgb.shape[:2]; x = cv2.resize(np.asarray(rgb, np.float32), (518, 518), interpolation=cv2.INTER_CUBIC) / 255
+    x = (x - np.array([0.485, 0.456, 0.406], np.float32)) / np.array([0.229, 0.224, 0.225], np.float32)
+    d = _DEP.run(None, {_DEP.get_inputs()[0].name: x.transpose(2, 0, 1)[None].astype(np.float32)})[0][0]
+    d = (d - d.min()) / max(1e-6, d.max() - d.min()); return cv2.resize(d, (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+
+def foto3d(rgb, dep, ox=0.0, oy=0.0, zoom=1.0, forca=1.0):
+    """Câmera 'entrando' na foto (paralaxe 2,5D). ox/oy em pixels (deslocamento da câmera), zoom aproxima mais o que está perto."""
+    h, w = dep.shape; d = cv2.GaussianBlur(dep, (0, 0), 3) * forca
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); cx, cy = w / 2, h / 2
+    s = 1 + (zoom - 1) * (0.35 + 0.65 * d)
+    mx = cx + (xx - cx) / s - ox * d; my = cy + (yy - cy) / s - oy * d
+    return cv2.remap(np.asarray(rgb, np.float32), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+def malha(rgb):
+    """478 pontos 3D do rosto (x, y em pixels; z relativo) ou None. MediaPipe Face Landmarker.
+    Devolve (pontos Nx3, lista de ligações (i, j) da malha, dict de regiões: 'labios', 'olhos', 'contorno')."""
+    import mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    global _FM
+    if '_FM' not in globals():
+        _FM = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_path=modelo('face_landmarker.task')), num_faces=1))
+    h, w = rgb.shape[:2]
+    r = _FM.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(np.asarray(rgb, np.uint8))))
+    if not r.face_landmarks: return None
+    P = np.array([[p.x * w, p.y * h, p.z * w] for p in r.face_landmarks[0]], np.float32)
+    C = vision.FaceLandmarksConnections
+    lig = lambda L: [(c.start, c.end) for c in L]
+    return P, lig(C.FACE_LANDMARKS_TESSELATION), {'labios': lig(C.FACE_LANDMARKS_LIPS), 'olhos': lig(C.FACE_LANDMARKS_LEFT_EYE) + lig(C.FACE_LANDMARKS_RIGHT_EYE),
+                                                  'contorno': lig(C.FACE_LANDMARKS_FACE_OVAL)}
+
+class RecorteVideo:
+    """Recorte da pessoa em VÍDEO, estável quadro a quadro (cabelo e roupa clara bem recortados). Robust Video Matting.
+    Use um objeto por vídeo e chame .mascara(quadro) na ordem dos quadros."""
+    def __init__(self):
+        import onnxruntime as ort
+        so = ort.SessionOptions(); so.intra_op_num_threads = max(2, os.cpu_count() or 2)
+        self.s = ort.InferenceSession(modelo('rvm_mobilenetv3_fp32.onnx'), so, providers=['CPUExecutionProvider'])
+        self.rec = [np.zeros([1, 1, 1, 1], np.float32)] * 4
+    def mascara(self, rgb):
+        src = (np.asarray(rgb, np.float32) / 255).transpose(2, 0, 1)[None]
+        _, pha, *self.rec = self.s.run(None, {'src': src, 'r1i': self.rec[0], 'r2i': self.rec[1], 'r3i': self.rec[2], 'r4i': self.rec[3],
+                                              'downsample_ratio': np.array([0.25], np.float32)})
+        return pha[0, 0].astype(np.float32)
+
+import atexit
+@atexit.register
+def _fecha():
+    try:
+        if '_FM' in globals(): _FM.close()
+    except Exception: pass
