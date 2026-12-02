@@ -80,7 +80,7 @@ def textos_rgba(f, L):
 
 # ------------------------------------------------------------------ apoio
 PRECISA_MASCARA = any(e['tipo'] in ('texto_atras', 'moldura', 'adesivo', 'lupa', 'orbita') for e in EF)
-REC = ia.Recorte(reforco=any(e['tipo'] in ('adesivo', 'moldura') for e in EF)) if PRECISA_MASCARA else None
+REC = ia.RecorteVideo() if PRECISA_MASCARA else None          # recorte feito pra vídeo: estável quadro a quadro, pega roupa clara e cabelo
 LE = Leitor(VID, T_IN)
 R0 = None
 def rosto_video():
@@ -327,7 +327,13 @@ def frame_antes_mascara(t, f, mask):
 
 _mk = {'i': -9, 'm': None}
 def mascara_estavel(f, ant):
-    """Recorte limpo e sem tremer: só a pessoa (maior região), sem buracos, bordas suaves e média com o quadro anterior."""
+    """Recorte da pessoa no vídeo (Robust Video Matting, já estável no tempo) + limpeza: só a pessoa, sem buracos."""
+    m = np.clip((REC.mascara(f) - 0.08) / 0.84, 0, 1)
+    b = (m > 0.5).astype(np.uint8); n, lb, st, _ = cv2.connectedComponentsWithStats(b)
+    if n > 1:
+        big = st[1:, 4].max(); keep = [i for i in range(1, n) if st[i][4] > 0.03 * big]; m = m * np.isin(lb, keep).astype(np.float32) + m * (m < 0.5)
+    return m.astype(np.float32)
+def _mascara_antiga(f, ant):
     m = REC.mascara(f.astype(np.uint8), suave=0)
     b = (m > 0.5).astype(np.uint8)
     n, lb, st, _ = cv2.connectedComponentsWithStats(b)
