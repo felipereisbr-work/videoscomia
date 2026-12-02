@@ -23,6 +23,14 @@ norm = lambda x: x if isinstance(x, dict) else {'arquivo': x}
 DV = [norm(x) for x in cfg.get('depois_videos', [])]; AV = [norm(x) for x in cfg.get('antes', [])]
 if len(DV) < 1 or len(AV) < 1: sys.exit('precisa de pelo menos 1 vídeo do depois e 1 vídeo/foto do antes')
 avisos = []
+# medidor de sorriso: vídeo sem "inicio" (ou "inicio": "auto") começa sozinho no sorriso mais aberto
+for it in DV:
+    if it.get('inicio') in (None, 'auto'):
+        try:
+            import rosto as RO; it['_picos'] = RO.inicio_auto(Pth(it['arquivo']))
+        except Exception: it['_picos'] = []
+        if it['_picos']: avisos.append(f"{it['arquivo']}: começo automático no sorriso mais aberto ({it['_picos'][0]:.1f}s)")
+        else: it['inicio'] = 0.3
 
 # ---------------- linha do tempo em batidas (4 = um compasso)
 PLANO = [('d', 4, .04), ('d', 4, 0), ('d', 4, .05), ('a', 2, 0), ('a', 2, 0), ('d', 4, .05), ('d', 2, 0), ('d', 2, 0), ('d', 4, .04), ('split', 5, 0)]
@@ -34,7 +42,8 @@ for kind, nb, push_amt in PLANO:
     a, b = B(i), B(i + nb); n = int((b - a) * FPS) + 2
     if kind == 'd':
         it = DV[di % len(DV)]; rep = di // len(DV)                # vídeos repetidos começam mais à frente
-        segs.append((a, b, 'd', dict(path=Pth(it['arquivo']), ss=it.get('inicio', 0.3) + rep * 1.6), push_amt)); di += 1
+        ss = it['_picos'][rep % len(it['_picos'])] if it.get('_picos') else it.get('inicio', 0.3) + rep * 1.6
+        segs.append((a, b, 'd', dict(path=Pth(it['arquivo']), ss=ss), push_amt)); di += 1
     elif kind == 'a':
         it = AV[ai % len(AV)]; ai += 1; p = Pth(it['arquivo'])
         if eh_video(p): fr = dict(path=p, ss=it.get('inicio', 0.3))

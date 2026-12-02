@@ -70,18 +70,22 @@ def frame(t):
             ga = 0.16 * (1 - P(t, B(12), B(14)))
             gm = GRID[..., None] * scanned * ga
             f = f * (1 - gm) + GOLD * gm
-            # landmark mesh: points appear when the line passes them (down pass), fade on the way up
-            ov = f.copy(); ma = 0
-            for (i, j) in TRI:
-                yi, yj = LM[i, 1], LM[j, 1]
-                if t < B(8) and (y is None or max(LM[i, 0], LM[j, 0]) > y): continue
-                cv2.line(ov, tuple(map(int, LM[i])), tuple(map(int, LM[j])), (235, 215, 170), 1, cv2.LINE_AA); ma = 1
-            for k_, p in enumerate(LM):
-                if t < B(8) and (y is None or p[0] > y): continue
-                cv2.circle(ov, tuple(map(int, p)), 5, (255, 236, 190), -1, cv2.LINE_AA); ma = 1
-            if ma:
-                mesh_a = 0.75 * (1 - P(t, B(10), B(13)))
-                f = f * (1 - mesh_a) + ov * mesh_a
+            # malha 3D REAL do rosto: aparece onde a linha já passou (descida) e some na subida
+            if MALHA is not None:
+                lim = y if (t < B(8) and y is not None) else (-1 if t < B(8) else 1e9)
+                f = malha_scan(f, lambda x, y_: x <= lim, 0.75 * (1 - P(t, B(10), B(13))))
+            else:
+                ov = f.copy(); ma = 0
+                for (i, j) in TRI:
+                    yi, yj = LM[i, 1], LM[j, 1]
+                    if t < B(8) and (y is None or max(LM[i, 0], LM[j, 0]) > y): continue
+                    cv2.line(ov, tuple(map(int, LM[i])), tuple(map(int, LM[j])), (235, 215, 170), 1, cv2.LINE_AA); ma = 1
+                for k_, p in enumerate(LM):
+                    if t < B(8) and (y is None or p[0] > y): continue
+                    cv2.circle(ov, tuple(map(int, p)), 5, (255, 236, 190), -1, cv2.LINE_AA); ma = 1
+                if ma:
+                    mesh_a = 0.75 * (1 - P(t, B(10), B(13)))
+                    f = f * (1 - mesh_a) + ov * mesh_a
             if y is not None: f = glow_line(f, y)
             # HUD
             hud = P(t, B(0), B(0) + 0.3)

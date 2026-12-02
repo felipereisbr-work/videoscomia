@@ -59,3 +59,28 @@ def finalizar(frame, end, fade=0.7):
         return np.asarray(f, np.float32) * clip01((end - t) / 0.5) * clip01((t - T0 + 0.01) / 0.15)
     fol = gerar(fr, T0, end, CFG['musica'], OUT, fade)
     print(json.dumps({'avisos': AVISOS, 'video': OUT, 'duracao_s': round(end - T0, 2), 'bpm': round(MUS['bpm'], 1), 'folha': fol}, ensure_ascii=False))
+
+# ------------------------------------------------------------------ malha 3D real do rosto do ANTES (scanners)
+try:
+    import ia as _ia, rosto as _RO
+    _M = _ia.malha(np.clip(A, 0, 255).astype(np.uint8))
+    MALHA = (_M[0], [e for e in _M[1] if e[0] < 468 and e[1] < 468]) if _M else None
+except Exception:
+    MALHA = None                                   # sem a IA instalada: usa a malha desenhada de antes
+_PONTOS = [468, 473, 1, 61, 291, 152, 10, 234, 454, 13, 14, 33, 263, 133, 362, 2]
+def malha_scan(f, visivel, alpha):
+    """Malha do rosto com volume (perto = mais clara), lábios em dourado e pontos de medida.
+    visivel(x, y) -> array bool: o que a linha do scanner já revelou."""
+    if alpha <= 0: return f
+    Pm, ED = MALHA; ov = f.copy(); z = Pm[:, 2]; zn = (z - z.min()) / max(1e-6, np.ptp(z)); v = visivel(Pm[:, 0], Pm[:, 1])
+    for i, j in ED:
+        if v[i] and v[j]:
+            k = 1.0 - 0.6 * (zn[i] + zn[j]) / 2
+            cv2.line(ov, (int(Pm[i, 0]), int(Pm[i, 1])), (int(Pm[j, 0]), int(Pm[j, 1])), (int(235 * k), int(220 * k), int(185 * k)), 1, cv2.LINE_AA)
+    fora, dentro = _RO.labios(Pm)
+    for lab in (_RO.LAB_FORA, _RO.LAB_DENTRO):
+        q = [Pm[i, :2] for i in lab if v[i]]
+        if len(q) > 1: cv2.polylines(ov, [np.round(np.array(q) * 4).astype(np.int32)], len(q) == len(lab), tuple(int(c) for c in GOLD), 2, cv2.LINE_AA, shift=2)
+    for i in _PONTOS:
+        if v[i]: cv2.circle(ov, (int(Pm[i, 0]), int(Pm[i, 1])), 5, (255, 236, 190), -1, cv2.LINE_AA)
+    return f * (1 - alpha) + ov * alpha

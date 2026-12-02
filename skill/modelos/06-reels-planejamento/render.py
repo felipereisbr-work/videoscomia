@@ -32,21 +32,35 @@ A, D = alinhada('antes_frente'), alinhada('depois_frente')
 # ---------------- dentes do antes: mapeamento automático (lib/dentes.py) ou correção manual do Claude ("dentes" no material)
 import dentes as DT
 from dentes import contorno as tooth
-MP = DT.mapear(A, cfg.get('dentes'))
+MP = DT.reais(A) if not cfg.get('dentes') else {'ok': False}     # contorno REAL de cada dente (IA); senão o mapeamento clássico
+if not MP.get('ok'): MP = DT.mapear(A, cfg.get('dentes'))
 if len(sys.argv) > 3 and sys.argv[3] == '--conferir':      # só gera a imagem de conferência e sai
-    out = os.path.splitext(OUT)[0] + '_dentes.jpg'; DT.conferencia(A, MP, out)
+    out = os.path.splitext(OUT)[0] + '_dentes.jpg'
+    (DT.conferencia_real if MP.get('real') else DT.conferencia)(A, MP, out)
     print(json.dumps({'conferencia': out, 'ok': MP.get('ok', False)}, ensure_ascii=False)); sys.exit()
 if not MP.get('ok'):
     sys.exit('não consegui mapear os dentes do antes: rode com --conferir, olhe a imagem e passe "dentes" no material.json')
 ORD = ['11', '21', '12', '22', '13', '23', '14', '24']
 byd = {t[0]: t for t in MP['dentes']}; byp = {t[0]: t for t in MP['desenho']}
 FDI = [f for f in ORD if f in byd and f in byp]
-SHA = [tooth(*byd[f][1:5], f[1] == '3') for f in FDI]
+SHA = [MP['formas'][f] if MP.get('real') else tooth(*byd[f][1:5], f[1] == '3') for f in FDI]
 DES = [tooth(*byp[f][1:5], f[1] == '3') for f in FDI]
 def smile_arc(sh):
     xs_ = [s_[:, 0].mean() for s_ in sh]; ys_ = [s_[:, 1].max() for s_ in sh]
     c = np.polyfit(xs_, ys_, 2); xx = np.linspace(min(xs_) - 25, max(xs_) + 25, 60); return np.stack([xx, np.polyval(c, xx)], 1).astype(np.float32)
 ARC = smile_arc(DES); MC = MP['boca']
+# medidas reais do rosto (malha 3D) — se a IA não estiver instalada, usa as guias retas de antes
+try:
+    import ia, rosto as RO
+    _M = ia.malha(np.clip(A, 0, 255).astype(np.uint8)); MAL = (_M[0], [e for e in _M[1] if e[0] < 468 and e[1] < 468]) if _M else None
+except Exception: MAL = None
+if MAL:
+    G = RO.guias(MAL[0]); pe, pd = G['pupila_e'], G['pupila_d']; v_ = (pd - pe) / np.linalg.norm(pd - pe)
+    BIP = np.float32([pe - v_ * 390, pd + v_ * 390])
+    lm = G['linha_media']; c_ = np.polyfit(lm[:, 1], lm[:, 0], 1); MED = np.float32([[np.polyval(c_, 520), 520], [np.polyval(c_, 1500), 1500]])
+    COMP = [G['comissura_e'], G['comissura_d']]; LAB = RO.labios(MAL[0])[0]; LAB = np.vstack([LAB, LAB[:1]])
+else:
+    BIP = np.float32([[150, 800], [930, 800]]); MED = np.float32([[MC[0], 520], [MC[0], 1500]]); COMP = None; LAB = None
 COM = (MP['extremos'][0] - 0.3 * MP['largura_central'], MP['extremos'][1] + 0.3 * MP['largura_central'])
 
 # ---------------- desenho
@@ -100,14 +114,23 @@ def frame(t):
         z, cx, cy = cam(t); f = warp(A, z, cx, cy)
         pl = P(t, B(0), B(1)); g = f.mean(2, keepdims=True); f = f * (1 - 0.38 * pl) + (g * 0.9 + np.array([10, 18, 30], np.float32)) * 0.38 * pl
         ga = 1 - P(t, B(12), B(13))
-        f = line(f, partial(tf(np.float32([[150, 800], [930, 800]]), z, cx, cy), eio(P(t, B(1), B(1) + 0.35))), WHITE, 2, 0.85 * ga)
-        f = line(f, partial(tf(np.float32([[MC[0], 520], [MC[0], 1500]]), z, cx, cy), eio(P(t, B(2), B(2) + 0.35))), GOLD, 2, 0.9 * ga)
-        for xx in COM:
-            f = line(f, partial(tf(np.float32([[xx, MC[1] - 90], [xx, MC[1] + 90]]), z, cx, cy), eio(P(t, B(3), B(3) + 0.3))), WHITE, 2, 0.6 * ga)
+        if MAL:                                                              # escaneamento do rosto: malha 3D com volume
+            ma = 0.55 * P(t, B(0), B(0) + 0.4) * (1 - P(t, B(2), B(3)))
+            if ma > 0:
+                Pz = MAL[0].copy(); Pz[:, :2] = tf(Pz[:, :2], z, cx, cy); f = RO.malha_volume(f, Pz, MAL[1], ma, corte_y=None)
+        f = line(f, partial(tf(BIP, z, cx, cy), eio(P(t, B(1), B(1) + 0.35))), WHITE, 2, 0.85 * ga)
+        f = line(f, partial(tf(MED, z, cx, cy), eio(P(t, B(2), B(2) + 0.35))), GOLD, 2, 0.9 * ga)
+        if COMP is not None:
+            for q_ in COMP:
+                f = line(f, partial(tf(np.float32([[q_[0], q_[1] - 90], [q_[0], q_[1] + 90]]), z, cx, cy), eio(P(t, B(3), B(3) + 0.3))), WHITE, 2, 0.6 * ga)
+            f = line(f, partial(tf(LAB, z, cx, cy), eio(P(t, B(3), B(3) + 0.5))), (240, 215, 170), 2, 0.7 * (1 - P(t, B(6), B(7))))
+        else:
+            for xx in COM:
+                f = line(f, partial(tf(np.float32([[xx, MC[1] - 90], [xx, MC[1] + 90]]), z, cx, cy), eio(P(t, B(3), B(3) + 0.3))), WHITE, 2, 0.6 * ga)
         f = line(f, partial(tf(ARC, z, cx, cy), eio(P(t, B(4), B(4) + 0.4))), GOLD, 3, 0.9 * ga)
         la = 1 - P(t, B(5), B(5) + 0.25)
-        p = tf(np.float32([[930, 790]]), z, cx, cy)[0]; it.append(('LINHA BIPUPILAR', p[0], p[1] - 10, fms, WHITE, P(t, B(1), B(1) + .2) * la, 'rs'))
-        p = tf(np.float32([[MC[0] + 8, 540]]), z, cx, cy)[0]; it.append(('LINHA MÉDIA', p[0], p[1], fms, GOLD, P(t, B(2), B(2) + .2) * la, 'ls'))
+        p = tf(BIP[1:2] - [0, 10], z, cx, cy)[0]; p[0] = min(p[0], W - 40); it.append(('LINHA BIPUPILAR', p[0], p[1] - 10, fms, WHITE, P(t, B(1), B(1) + .2) * la, 'rs'))
+        p = tf(MED[0:1] + [8, 20], z, cx, cy)[0]; it.append(('LINHA MÉDIA', p[0], p[1], fms, GOLD, P(t, B(2), B(2) + .2) * la, 'ls'))
         p = tf(np.float32([[COM[1], MC[1] + 120]]), z, cx, cy)[0]; it.append(('ARCO DO SORRISO', p[0], p[1], fms, GOLD, P(t, B(4), B(4) + .2) * la, 'rs'))
         mo = eio(P(t, B(12), B(13) + 0.2))
         for k, idx in enumerate(range(len(FDI))):                              # um dente por batida (centrais primeiro)

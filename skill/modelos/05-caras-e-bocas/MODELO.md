@@ -17,7 +17,7 @@ Duração: 12 a 20 s.
 | `final_antes` / `final_depois` | foto de frente do antes e do depois, para o lado a lado final | opcional (recomendado) |
 | `musica` | `musica.py "caras e bocas"` | **obrigatório** |
 
-**`inicio` dos vídeos:** escolha o segundo com a melhor expressão. Olhe alguns quadros (`ffmpeg -ss <s> -i v -frames:v 1 q.jpg`).
+**`inicio` dos vídeos:** deixe sem `inicio` (ou `"inicio": "auto"`) e o **medidor de sorriso** escolhe sozinho os momentos com o sorriso mais aberto (precisa de `setup.py --3d`; o render avisa o segundo escolhido). Para forçar um momento, passe o segundo. Confira alguns quadros (`ffmpeg -ss <s> -i v -frames:v 1 q.jpg`).
 
 **Foco sempre no sorriso.** Nada de trecho com close só no olho; se um vídeo só mostra olho, não use esse trecho.
 Com só 1 ou 2 vídeos do depois, o script reaproveita trechos diferentes deles.

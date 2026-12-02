@@ -32,6 +32,13 @@ from PIL import Image, ImageDraw, ImageFilter
 cfg = json.load(open(sys.argv[1])); OUT = sys.argv[2]
 base = os.path.dirname(os.path.abspath(sys.argv[1])); Pth = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
 CENAS = cfg['cenas']; avisos = []
+for c in CENAS:                     # medidor de sorriso: cena/boca em vídeo com "inicio": "auto" começa no sorriso mais aberto
+    if c['tipo'] in ('cena', 'boca') and c.get('inicio') == 'auto':
+        try:
+            import rosto as RO; pk = RO.inicio_auto(Pth(c['arquivo']), n=1)
+        except Exception: pk = []
+        c['inicio'] = pk[0] if pk else 0.3
+        if pk: avisos.append(f"{c['arquivo']}: começo automático no sorriso mais aberto ({pk[0]:.1f}s)")
 falas = sorted({c['arquivo'] for c in CENAS if c['tipo'] == 'fala'})
 cache = os.path.splitext(OUT)[0] + '_palavras.json'
 if falas and (not os.path.exists(cache) or '--palavras' in sys.argv):

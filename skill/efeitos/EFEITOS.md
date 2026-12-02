@@ -9,6 +9,11 @@
 | 4 | Zoom na Boca | Uma lupa redonda passa pelos dentes do antes. No drop entra a boca do depois. Depois vem antes \| depois. |
 | 5 | Contagem Regressiva | "Presta atenção nesse sorriso" e 3…2…1 sobre o antes. No drop entra o DEPOIS. Depois vem antes \| depois. |
 
+| 19 | Rosto 3D | O rosto do antes vira um modelo 3D que gira na batida: malha, lábios separados em dourado e as medidas reais (terços do rosto, linha média, largura do sorriso). Flash e o depois gira em 3D. Fecha nas fotos do depois. Pasta `efeitos/19-rosto-3d`. |
+
+Com `setup.py --3d`, os efeitos 1 e 2 usam a **malha real do rosto** (478 pontos com volume, lábios em dourado, pontos de medida)
+e o efeito 4 passa a lupa pelo **contorno real de cada dente** (IA). Sem `--3d` usam a versão simples.
+
 **Material (todos):** use fotos OFICIAIS, de frente, verticais, do mesmo paciente.
 ```json
 {"antes_frente": "...", "depois_frente": "...", "depois_extra": ["outras fotos do depois (opcional, vão no final)"], "musica": "..."}
@@ -37,7 +42,7 @@ e aplica o efeito no momento certo da fala. O resultado é um vídeo curto (4 a 
 | 15 | Zoom Seco | `zoom_seco` | `tempos`: momentos do soco de zoom (palavras fortes) |
 | 16 | Recorte Adesivo | `adesivo` | `fundo`: prints/fotos (ex.: feed do Instagram, sorrisos) que trocam atrás; opcional `texto` |
 | 17 | Lupa no Sorriso | `lupa` | `foto`: foto do sorriso de um paciente; opcional `texto` gigante atrás |
-| 18 | Órbita de Pacientes | `orbita` | `fotos`: 6 a 12 fotos de pacientes; opcional `texto` gigante atrás |
+| 18 | Órbita de Pacientes 3D | `orbita` | `fotos`: 6 a 12 fotos de pacientes; opcional `texto` gigante atrás. Os cards giram em 3D (perspectiva, os de trás desfocados), acompanham a cabeça, saem da mão dela (`"da_mao": false` desliga) e passam por trás do corpo. As fotos viram cards padronizados: sorriso no centro, mesma escala, foto ruim é melhorada. Opcionais: `velocidade` (0.8), `inclinacao` (13) |
 
 ### Passo a passo
 1. `python3 <skill>/lib/setup.py --fala` (uma vez por conversa; baixa transcrição e recorte, ~1 min).

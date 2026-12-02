@@ -24,3 +24,6 @@ na batida de uma música emocional, que abaixa sozinha quando alguém fala. Dura
    7. `dividido` antes | depois
    8. `fim` com o nome ou o logo da clínica
 4. Rode sem `--palavras`. O vídeo leva de 2 a 4 minutos. Confira a folha de quadros.
+
+
+**Começo automático no sorriso:** numa cena `cena` ou `boca` em vídeo, use `"inicio": "auto"` e o medidor de sorriso começa o take no sorriso mais aberto (precisa de `setup.py --3d`).

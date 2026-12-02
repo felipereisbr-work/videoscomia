@@ -13,7 +13,8 @@ LR = 0.8
 BA = np.asarray(boca(A_IMG, _R, W, H, LR), np.float32)           # boca do antes, inteira e com margem, tela cheia
 BD = np.asarray(boca(D_IMG, _R, W, H, LR), np.float32)
 # pontos por onde a lupa passa: os dentes de verdade (mapeamento da foto), senão a linha do sorriso
-MP = DT.mapear(A)
+MP = DT.reais(A)                                # contorno real de cada dente (IA)
+if not MP.get('ok'): MP = DT.mapear(A)
 cw = 2.4 * 380 * LR; s = W / cw; ox, oy = 540 - cw / 2, (800 + 1.1 * 380) - cw * H / W / 2
 def tela(x, y): return ((x - ox) * s, (y - oy) * s)
 if MP.get('ok'):

@@ -194,3 +194,50 @@ def conferencia(img, mp, out):
         c = (255, 0, 255) if y % 100 == 0 else (140, 0, 140)
         cv2.line(v, (0, y * 2), (w * 2, y * 2), c, 1); cv2.putText(v, str(y), (2, y * 2 - 2), 0, 0.4, c, 1, cv2.LINE_AA) if y % 40 == 0 else None
     cv2.imwrite(out, cv2.cvtColor(v, cv2.COLOR_RGB2BGR)); return out
+
+# ------------------------------------------------------------------ contorno REAL dente a dente (Segment Anything)
+def _reamostra(poly, n=46):
+    """mesmo número de pontos do contorno() e começando no canto de cima/esquerda, sentido horário — dá para transformar um no outro."""
+    p = np.asarray(poly, np.float32)
+    if cv2.contourArea(p) < 0: p = p[::-1]                     # orientação de imagem: área positiva = horário
+    x0, y0 = p.min(0); k = int(np.argmin((p[:, 0] - x0) ** 2 * 0.5 + (p[:, 1] - y0) ** 2)); p = np.roll(p, -k, 0)
+    seg = np.linalg.norm(np.diff(np.vstack([p, p[:1]]), axis=0), axis=1); cum = np.concatenate([[0], np.cumsum(seg)])
+    s = np.linspace(0, cum[-1], n, endpoint=False); q = np.vstack([p, p[:1]])
+    return np.stack([np.interp(s, cum, q[:, 0]), np.interp(s, cum, q[:, 1])], 1).astype(np.float32)
+
+def reais(img):
+    """Igual ao mapear(), mas com o contorno de verdade de cada dente (IA Segment Anything + malha do rosto).
+    Devolve dict(ok, dentes, formas, desenho, meio, ...) ou dict(ok=False) — aí use mapear()."""
+    try:
+        import ia
+        u8 = np.clip(img, 0, 255).astype(np.uint8); ms = ia.dentes_sam(u8); M = ia.malha(u8)
+    except Exception as e:
+        return dict(ok=False, erro=str(e))
+    if M is None or len(ms) < 4: return dict(ok=False)
+    Pm = M[0]; mx = float(np.mean([Pm[0, 0], Pm[13, 0], Pm[164, 0], Pm[2, 0]]))
+    polys = []
+    for m in ms:
+        cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(cs, key=cv2.contourArea).reshape(-1, 2).astype(np.float32)
+        c = cv2.approxPolyDP(c, 0.8, True).reshape(-1, 2).astype(np.float32); polys.append(c)
+    esq = sorted([p for p in polys if p[:, 0].mean() < mx], key=lambda p: -p[:, 0].mean())    # lado direito do paciente: 11, 12, 13...
+    dir_ = sorted([p for p in polys if p[:, 0].mean() >= mx], key=lambda p: p[:, 0].mean())  # lado esquerdo: 21, 22, 23...
+    teeth, formas = [], {}
+    for lado, lista in ((FDI_D, esq), (FDI_E, dir_)):
+        for n, p in enumerate(lista[:4], 1):
+            f = lado[n]; x0, y0 = p.min(0); x1, y1 = p.max(0)
+            teeth.append((f, float(x0), float(x1), float(y0), float(y1))); formas[f] = _reamostra(p)
+    if not all(f in formas for f in ('11', '21', '12', '22')): return dict(ok=False)
+    des, wcd, hcd, tpc = _idealiza(teeth, mx)
+    xs = [t[1] for t in teeth] + [t[2] for t in teeth]
+    return dict(ok=True, dentes=teeth, formas=formas, desenho=des, meio=mx, largura_central=wcd, altura_central=hcd,
+                boca=(mx, float(tpc + hcd * 0.5)), extremos=(min(xs), max(xs)), real=True)
+
+def conferencia_real(img, mp, out):
+    """Conferência do contorno real: boca ampliada com cada dente contornado e numerado."""
+    v = np.clip(img, 0, 255).astype(np.uint8).copy()
+    for f, q in mp.get('formas', {}).items():
+        cv2.polylines(v, [np.round(q * 4).astype(np.int32)], True, (255, 230, 150), 2, cv2.LINE_AA, shift=2)
+        cv2.putText(v, f, (int(q[:, 0].mean() - 9), int(q[:, 1].min() - 6)), 0, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+    x0, x1 = mp['extremos']; cx, cy = mp['boca']; w = (x1 - x0) * 1.35
+    v = v[int(max(0, cy - w * 0.4)):int(cy + w * 0.4), int(max(0, cx - w / 2)):int(cx + w / 2)]
+    v = cv2.resize(v, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); cv2.imwrite(out, cv2.cvtColor(v, cv2.COLOR_RGB2BGR)); return out

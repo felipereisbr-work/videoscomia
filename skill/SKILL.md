@@ -28,7 +28,8 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 **Pacote de efeitos**
 - ✅ com fotos de antes e depois: 1 Scanner Vertical · 2 Scanner Horizontal · 3 Polaroid · 4 Zoom na Boca · 5 Contagem Regressiva
 - ✅ sobre o vídeo do dentista falando (com legenda): 6 Texto Atrás da Cabeça · 7 Carimbo · 8 Checklist · 9 Câmera Foco · 10 Chuva de Manchetes · 11 Mensagens de Chat · 12 Barras de 100 ·
-13 Saindo da Moldura · 14 Preto e Branco Dramático · 15 Zoom Seco · 16 Recorte Adesivo · 17 Lupa no Sorriso · 18 Órbita de Pacientes
+13 Saindo da Moldura · 14 Preto e Branco Dramático · 15 Zoom Seco · 16 Recorte Adesivo · 17 Lupa no Sorriso · 18 Órbita de Pacientes 3D
+- ✅ 3D com fotos de antes e depois: 19 Rosto 3D (o rosto gira em 3D com malha, lábios e medidas reais)
 
 Exemplo de cada um: `https://github.com/felipereisbr-work/videoscomia/tree/main/exemplos` (modelos/ e efeitos/, mesmo número do menu).
 
@@ -60,6 +61,8 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
 
 1. **Preparar** (uma vez por conversa): `python3 <skill>/lib/setup.py`
    (para efeitos 6 a 18 e modelos com o dentista falando: `python3 <skill>/lib/setup.py --fala`)
+   (efeitos 1, 2, 4, 19, modelo 6 e começo automático no sorriso dos modelos 3 e 5: some `--3d` — malha real do rosto,
+   contorno real de cada dente e medidor de sorriso. Sem `--3d` os efeitos 1, 2, 4 e o modelo 6 ainda funcionam, na versão simples)
 2. **Separar o material:** olhe cada foto/vídeo que o usuário mandou e classifique (antes/depois, de frente/lado/boca,
    bastidor). Se faltar algo obrigatório, peça em uma frase só o que falta.
 3. **Música:** `python3 <skill>/lib/musica.py "<modelo>"` → use o `caminho` devolvido. Se o usuário mandou música, use a dele.
@@ -82,6 +85,6 @@ um trecho mais curto (5 a 15 s) ou gravado em 1080p.
 - Modelo 7 — Reels Protocolo Fotográfico: `modelos/07-reels-protocolo-fotografico/MODELO.md`
 - Modelo 8 — Reels Carrossel: `modelos/08-reels-carrossel/MODELO.md`
 
-- Efeitos 1 a 18: `efeitos/EFEITOS.md`
+- Efeitos 1 a 19: `efeitos/EFEITOS.md`
 
 Fontes (para textos na tela): pasta `fonts/` — use `vc.fonte(nome, tamanho, peso)`.

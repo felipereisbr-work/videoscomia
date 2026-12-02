@@ -12,8 +12,8 @@ def pip(*pk):
 
 need = {'librosa': 'librosa', 'cv2': 'opencv-python-headless', 'pillow_heif': 'pillow-heif', 'PIL': 'pillow', 'numpy': 'numpy'}
 if '--fala' in sys.argv:          # modelos/efeitos com o dentista falando: transcrição + recorte da pessoa
-    need.update({'pywhispercpp': 'pywhispercpp', 'onnxruntime': 'onnxruntime'})
-if '--3d' in sys.argv:            # foto 3D, malha 3D do rosto, recorte em vídeo
+    need.update({'pywhispercpp': 'pywhispercpp', 'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe'})   # mediapipe: órbita 3D segue a cabeça e a mão
+if '--3d' in sys.argv:            # foto 3D, malha/rosto 3D, dentes reais (scanners, zoom, planejamento), medidor de sorriso
     need.update({'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe'})
 if '--extras' in sys.argv:        # melhorar foto, dentes um a um, quem fala
     need.update({'onnxruntime': 'onnxruntime', 'mediapipe': 'mediapipe', 'sherpa_onnx': 'sherpa-onnx', 'pywhispercpp': 'pywhispercpp'})

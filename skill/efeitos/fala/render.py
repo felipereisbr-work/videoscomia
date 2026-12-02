@@ -143,12 +143,48 @@ for e in EF:
             im = foto(Pth(p_)); sc = W / im.width; tiles.append(np.asarray(im.resize((W, max(1, int(im.height * sc)))), np.float32))
         e['_faixa'] = np.concatenate(tiles, 0) if tiles else np.zeros((H, W, 3), np.float32) + 30
     if e['tipo'] == 'lupa' and e.get('foto'): e['_foto'] = np.asarray(foto_quadrada(e['foto'], 420), np.float32)
-    if e['tipo'] == 'orbita':
+    if e['tipo'] == 'orbita':                        # cards padronizados: sorriso no centro, mesma escala, foto ruim melhorada
+        import rosto as RO
         e['_fotos'] = []
         for p_ in e.get('fotos', [])[:12]:
-            q = foto_quadrada(p_, 190).convert('RGBA'); L = Image.new('RGBA', (208, 208), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-            d.rounded_rectangle((0, 0, 207, 207), 18, fill=(255, 255, 255, 255)); m = Image.new('L', (190, 190), 0)
-            ImageDraw.Draw(m).rounded_rectangle((0, 0, 189, 189), 14, fill=255); L.paste(q, (9, 9), m); e['_fotos'].append(L)
+            try: q = Image.fromarray(RO.card_sorriso(Pth(p_), 220))
+            except Exception: q = foto_quadrada(p_, 220)
+            L = Image.new('RGBA', (240, 240), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+            d.rounded_rectangle((0, 0, 239, 239), 20, fill=(255, 255, 255, 255)); m = Image.new('L', (220, 220), 0)
+            ImageDraw.Draw(m).rounded_rectangle((0, 0, 219, 219), 15, fill=255); L.paste(q.convert('RGBA'), (10, 10), m)
+            e['_fotos'].append(np.asarray(L, np.float32))
+TRK = None                                           # rastreio do rosto e das mãos quadro a quadro (órbita 3D)
+if any(e['tipo'] == 'orbita' for e in EF):
+    import rosto as RO; TRK = RO.Rastreador()
+_tr = {'d': None, 'anc': None, 'mao': None}
+def rastreia(f, t):
+    d = TRK.quadro(cv2.resize(f.astype(np.uint8), (540, 960)), t * 1000)
+    if d['rosto'] is not None: d['rosto'] = d['rosto'] * 2
+    d['maos'] = [m * 2 for m in d['maos']]; _tr['d'] = d
+    if d['maos']:                                     # palma (ponto 9) da mão mais alta
+        _tr['mao'] = min((m[9, :2] for m in d['maos']), key=lambda q: q[1])
+def ancora():
+    """centro da órbita: logo abaixo do queixo, acompanhando a cabeça (posição, tamanho e inclinação)."""
+    d = _tr['d']; P_ = d['rosto'] if d else None
+    if P_ is not None:
+        fw = float(np.linalg.norm(P_[454, :2] - P_[234, :2])); fh = float(P_[152, 1] - P_[10, 1])
+        a = np.array([(P_[234, 0] + P_[454, 0]) / 2, P_[152, 1] + 0.95 * fh, fw, math.atan2(P_[263, 1] - P_[33, 1], P_[263, 0] - P_[33, 0]), P_[13, 1]], np.float32)
+    else:
+        x, y, w, h = rosto_video()['box']; a = np.array([x + w / 2, y + h * 2.1, w * 0.95, 0.0, y + h * 0.8], np.float32)
+    _tr['anc'] = a if _tr['anc'] is None else _tr['anc'] * 0.7 + a * 0.3
+    return _tr['anc']
+def card3d(f, img, cs, a, brilho=1.0, desf=0.0, alpha=1.0):
+    """cola o card (RGBA) nos 4 cantos projetados cs (sup-esq, sup-dir, inf-dir, inf-esq)."""
+    x0, y0 = np.floor(cs.min(0)).astype(int) - 2; x1, y1 = np.ceil(cs.max(0)).astype(int) + 2
+    xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if xb <= xa or yb <= ya: return f
+    h_, w_ = img.shape[:2]; M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w_, 0], [w_, h_], [0, h_]]), (cs - [xa, ya]).astype(np.float32))
+    pt = cv2.warpPerspective(img, M, (xb - xa, yb - ya), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    if desf > 0.4: pt = cv2.GaussianBlur(pt, (0, 0), desf)
+    al = pt[..., 3:4] / 255 * alpha
+    sh = cv2.GaussianBlur(np.roll(np.roll(al[..., 0], 10, 0), 6, 1), (0, 0), 7)[..., None] * 0.35
+    reg = f[ya:yb, xa:xb]; reg = reg * (1 - sh); f[ya:yb, xa:xb] = reg * (1 - al) + pt[..., :3] * brilho * al
+    return f
 
 # ------------------------------------------------------------------ efeitos (desenhados por cima do vídeo)
 def aplica(f, t, mask):
@@ -304,25 +340,45 @@ def frame_antes_mascara(t, f, mask):
             if xa >= 0 and ya >= 0 and xa + 2 * R <= W and ya + 2 * R <= H:
                 f[ya:ya + 2 * R, xa:xa + 2 * R] = f[ya:ya + 2 * R, xa:xa + 2 * R] * (1 - disk) + mag * disk
                 cv2.circle(f, (cx, cy), R, GOLD, 6, cv2.LINE_AA); cv2.circle(f, (cx, cy), R + 4, (120, 90, 40), 2, cv2.LINE_AA)
-        elif tp == 'orbita':                                  # 18 — fotos de pacientes girando numa órbita inclinada (passam atrás dela)
+        elif tp == 'orbita':                                  # 18 — órbita 3D: cards dos pacientes giram em volta dela, acompanham a cabeça,
+            # saem da mão dela e passam por trás do corpo (nunca na frente da boca)
             if e.get('texto') and t >= e.get('t_texto', t0 + 1.2): f = big_behind(f, mask, e['texto'].upper(), ent(t, e.get('t_texto', t0 + 1.2)), e.get('y', y_atras()), cor=GOLD)
-            r = rosto_video(); x, y, w, h = r['box']; cx, cy = x + w / 2, y + h * 2.1
-            n = len(e['_fotos']); u = ent(t, t0, 0.6); RX, RY, inc = 480 * u, 135 * u, -0.12
-            # linha da órbita (tracejada dourada)
-            ov = f.copy()
-            for k in range(0, 72, 2):
-                a1, a2 = 2 * math.pi * k / 72, 2 * math.pi * (k + 1) / 72
-                p1 = (cx + RX * math.cos(a1), cy + RY * math.sin(a1) + inc * RX * math.cos(a1)); p2 = (cx + RX * math.cos(a2), cy + RY * math.sin(a2) + inc * RX * math.cos(a2))
-                cv2.line(ov, tuple(map(int, p1)), tuple(map(int, p2)), GOLD, 3, cv2.LINE_AA)
-            f2 = f * (1 - 0.6 * u) + ov * 0.6 * u; f = f2 * (1 - mask[..., None]) + f * mask[..., None]   # linha passa atrás dela
-            itens = sorted(range(n), key=lambda k: math.sin(2 * math.pi * k / n + (t - t0) * 0.9))
-            for k in itens:
-                ang = 2 * math.pi * k / n + (t - t0) * 0.9; zf = math.sin(ang)
-                px, py = cx + RX * math.cos(ang), cy + RY * zf + inc * RX * math.cos(ang)
-                s_ = 0.62 + 0.38 * (zf + 1) / 2; L = e['_fotos'][k]; Ls = L.resize((max(1, int(L.width * s_)), max(1, int(L.height * s_))))
-                if zf >= 0: f = colar(f, Ls, px - Ls.width / 2, py - Ls.height / 2, u)
-                else:
-                    tmp = colar(f.copy(), Ls, px - Ls.width / 2, py - Ls.height / 2, u); f = tmp * (1 - mask[..., None]) + f * mask[..., None]
+            cx, cy, fw, roll, yboca = ancora(); n = len(e['_fotos'])
+            R = float(np.clip(fw * 2.6, 330, 500)); D = R * 3.2; tilt = math.radians(e.get('inclinacao', 13))
+            cr_, sr_ = math.cos(roll * 0.6), math.sin(roll * 0.6)
+            def proj(X, Y, Z):
+                Y2 = Y * math.cos(tilt) - Z * math.sin(tilt); Z2 = Y * math.sin(tilt) + Z * math.cos(tilt); s_ = D / (D + Z2)
+                x, y = X * s_, Y2 * s_; return np.array([cx + x * cr_ - y * sr_, cy + x * sr_ + y * cr_]), Z2
+            u_in = ent(t, t0, 0.5); vel = e.get('velocidade', 0.8)
+            # linha da órbita: pontilhado dourado; parte de trás atrás dela
+            atras, frente = f.copy(), f.copy()
+            for k in range(0, 96, 2):
+                a1, a2 = 2 * math.pi * k / 96, 2 * math.pi * (k + 1) / 96
+                p1, z1 = proj(R * math.cos(a1) * u_in, 0, R * math.sin(a1) * u_in); p2, _ = proj(R * math.cos(a2) * u_in, 0, R * math.sin(a2) * u_in)
+                cv2.line(atras if z1 > 0 else frente, tuple(map(int, p1)), tuple(map(int, p2)), (240, 205, 130), 5, cv2.LINE_AA)
+            f = (f * 0.4 + atras * 0.6) * (1 - mask[..., None]) + f * mask[..., None]
+            lim = np.zeros((H, 1, 1), np.float32); lim[int(min(H - 1, yboca + fw * 0.55)):] = 1        # nada da órbita na frente da boca
+            f = f * (1 - 0.6 * lim) + frente * 0.6 * lim
+            mao = _tr['mao'] if (e.get('da_mao', True) and _tr['mao'] is not None) else None
+            cards = []
+            for k in range(n):
+                ang = 2 * math.pi * k / n - math.pi / 2 + (t - t0) * vel
+                X, Z = R * math.cos(ang), R * math.sin(ang)
+                tan = np.array([-math.sin(ang), 0, math.cos(ang)]); rv = np.array([1.0, 0, 0]) * 0.6 + tan * 0.4; rv /= np.linalg.norm(rv)
+                S = 100.0; cs3 = [np.array([X, 0, Z]) + rv * sx * S + np.array([0, sy * S - S * 0.15, 0]) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                pr = [proj(*c) for c in cs3]; cs = np.array([p for p, _ in pr]); z = float(np.mean([z_ for _, z_ in pr]))
+                # entrada: sai da mão (ou do centro) e voa até o lugar; saída: volta
+                uk = eio(P(t, t0 + 0.05 * k, t0 + 0.05 * k + 0.7)); uo = eio(P(t, t1 - 0.5, t1 - 0.05)); v = uk * (1 - uo)
+                orig = mao if mao is not None else np.array([cx, cy])
+                c0 = cs.mean(0); cs = orig + (cs - c0) * (0.25 + 0.75 * v) + (c0 - orig) * v
+                dz = (z + R) / (2 * R)
+                cards.append((z, cs, dz, k, v))
+            for z, cs, dz, k, v in sorted(cards, key=lambda c: -c[0]):
+                if v <= 0.01: continue
+                img = e['_fotos'][k]; br = 1 - 0.38 * dz; bl = 3.2 * dz if dz > 0.5 else 0
+                if z > 0 and v > 0.6:                          # atrás do corpo: a pessoa fica na frente
+                    tmp = card3d(f.copy(), img, cs, 1, br, bl, min(1, v * 1.6)); f = tmp * (1 - mask[..., None]) + f * mask[..., None]
+                else: f = card3d(f, img, cs, 1, br, bl, min(1, v * 1.6))
     return f
 
 _mk = {'i': -9, 'm': None}
@@ -355,6 +411,7 @@ def frame(t):
     i = int(round(t * FPS))
     if precisa: _mk['m'] = mascara_estavel(f, _mk.get('m'))
     mask = _mk['m'] if precisa else np.zeros((H, W), np.float32)
+    if TRK is not None and any(e['tipo'] == 'orbita' and e.get('t0', T_IN) - 0.5 <= tv < e.get('t1', T_OUT) for e in EF): rastreia(f, t)
     f = frame_antes_mascara(tv, f, mask)
     f = aplica(f, tv, mask)
     f = legenda(f, tv)
@@ -368,4 +425,5 @@ dur = DUR; enc = subprocess.Popen([FF, '-nostdin', '-v', 'error', '-y', '-f', 'r
 for i in range(int(round(dur * FPS))):
     enc.stdin.write(np.clip(frame(i / FPS), 0, 255).astype(np.uint8).tobytes())
 enc.stdin.close(); enc.wait()
+if TRK is not None: TRK.fechar()
 print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(dur, 2), 'folha': folha(OUT, os.path.splitext(OUT)[0] + '_folha.jpg')}, ensure_ascii=False))
