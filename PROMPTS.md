@@ -82,12 +82,6 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando.
 ```
 
-## Efeitos (todos prontos)
-
-**O que mandar — efeitos 1 a 5:** fotos oficiais de frente do antes e do depois (+ outras fotos do depois, opcional).
-
-**O que mandar — efeitos 6 a 18:** o vídeo vertical do dentista falando. Para o 13 (Saindo da Moldura) mande também um vídeo/foto do paciente sorrindo; 16 (Recorte Adesivo): prints do Instagram ou fotos de sorrisos; 17 (Lupa no Sorriso): uma foto de sorriso; 18 (Órbita): 6 a 12 fotos de pacientes.
-
 ### Modelo 9 — Atendimento 3 Telas
 
 ```
@@ -95,6 +89,12 @@ VideoClínica IA — modelo 9 (Atendimento 3 Telas). Antes de tudo, rode no term
 git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando.
 ```
+
+## Efeitos (todos prontos)
+
+**O que mandar — efeitos 1 a 5:** fotos oficiais de frente do antes e do depois (+ outras fotos do depois, opcional).
+
+**O que mandar — efeitos 6 a 18:** o vídeo vertical do dentista falando. Para o 13 (Saindo da Moldura) mande também um vídeo/foto do paciente sorrindo; 16 (Recorte Adesivo): prints do Instagram ou fotos de sorrisos; 17 (Lupa no Sorriso): uma foto de sorriso; 18 (Órbita): 6 a 12 fotos de pacientes.
 
 ### Efeito 1 — Scanner Vertical
 
