@@ -72,8 +72,9 @@ def resolver(pedido, pastas):
     num = re.search(r'\d+', q)
     if num and not q.startswith('efeitos'): q = num.group()          # "modelo 4", "reels 04" -> "4"
     else: q = re.sub(r'^(modelo|reels)-', '', q)                       # "reels-momentos" -> "momentos"
-    if q in ('9', '09') or 'atendimento' in q:         # modelo 9 usa a pasta própria; enquanto ela não existir, as músicas de Momentos
-        q = next((p for p in pastas if p.startswith('09')), '03-reels-momentos')
+    EMPRESTA = {'09': ('atendimento', '03-reels-momentos'), '10': ('mosaico', '04-reels-na-batida')}   # modelo novo sem pasta própria ainda
+    for n_, (nome, pasta) in EMPRESTA.items():
+        if q in (n_, n_.lstrip('0')) or nome in q: q = next((p for p in pastas if p.startswith(n_)), pasta)
     for p in pastas:                                   # "04" ou "04-reels-na-batida"
         if p == q or p.split('-')[0] == q.zfill(2) and q.isdigit(): return p
     hits = [p for p in pastas if q in p]               # "na-batida", "momentos", "efeitos"

@@ -90,6 +90,14 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando.
 ```
 
+### Modelo 10 — Mosaico de Resultados
+
+```
+VideoClínica IA — modelo 10 (Mosaico de Resultados). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou mandando.
+```
+
 ## Efeitos (todos prontos)
 
 **O que mandar — efeitos 1 a 5:** fotos oficiais de frente do antes e do depois (+ outras fotos do depois, opcional).
