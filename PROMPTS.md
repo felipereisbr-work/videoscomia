@@ -224,12 +224,20 @@ git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereis
 Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 17 com as fotos e vídeos que estou mandando.
 ```
 
-### Efeito 18 — Órbita de Pacientes
+### Efeito 18 — Órbita de Pacientes 3D
 
 ```
-VideoClínica IA — efeito 18 (Órbita de Pacientes). Antes de tudo, rode no terminal:
+VideoClínica IA — efeito 18 (Órbita de Pacientes 3D). Antes de tudo, rode no terminal:
 git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 18 com as fotos e vídeos que estou mandando.
+```
+
+### Efeito 19 — Rosto 3D
+
+```
+VideoClínica IA — efeito 19 (Rosto 3D). Antes de tudo, rode no terminal:
+git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 19 com as fotos que estou mandando.
 ```
 
 ## Menu
