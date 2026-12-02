@@ -1,0 +1,3 @@
+VideoClínica IA — efeito 1 (Scanner Vertical). Antes de tudo, rode no terminal:
+rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o efeito 1 com as fotos e vídeos que estou mandando.
