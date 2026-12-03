@@ -65,7 +65,10 @@ Anote em uma linha o que acontece e o melhor segundo (ex.: "IMG_3757: paciente n
 ### 4. Conferir o vídeo final (OBRIGATÓRIO antes de entregar)
 - Transcreva o vídeo gerado: `python3 -c "import sys; sys.path.insert(0,'<skill>/lib'); import ia, json; print(' '.join(w['w'] for w in ia.transcrever('<saida.mp4>')))"`
   e LEIA: tem que soar como uma fala contínua e natural, sem palavra cortada, repetida ou frase quebrada.
-  Achou erro? ajuste `tirar` e gere de novo.
+  Achou erro? ajuste `tirar` e gere de novo. Ainda sobrou um pedaço (ex.: o "né" ou o nome)? Veja o volume em volta
+  pra achar o silêncio certo entre as palavras:
+  `python3 -c "import sys; sys.path.insert(0,'<skill>/lib'); import ia; _,r=ia._energia('<narracao>'); a=66.0; print([(round(a+i/50,2), int(v*1000)) for i,v in enumerate(r[int(a*50):int((a+2)*50)])])"`
+  (números baixos = silêncio; cada palavra é um "morro" de números altos). Corte de um silêncio a outro.
 - Olhe a folha de quadros: cada cena combina com o que está sendo dito? maioria colorida? sorriso inteiro?
 
 ## Passo a passo

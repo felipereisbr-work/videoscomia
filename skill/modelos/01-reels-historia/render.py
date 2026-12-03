@@ -71,6 +71,13 @@ pieces.append(cur)
 pieces = [['narracao', max(0, s - 0.05), e + 0.10] for s, e in pieces]
 for k in range(len(pieces) - 1):
     if pieces[k][2] > pieces[k + 1][1]: pieces[k][2] = pieces[k + 1][1]
+for a, b in tirar:                                    # o "tirar" corta o ÁUDIO exatamente ali (não só as palavras inteiras)
+    novo = []
+    for p_ in pieces:
+        if p_[2] <= a or p_[1] >= b: novo.append(p_); continue
+        if a - p_[1] > 0.06: novo.append(['narracao', p_[1], a])
+        if p_[2] - b > 0.06: novo.append(['narracao', b, p_[2]])
+    pieces = novo
 for fp in sorted(cfg.get('fala_paciente', []), key=lambda x: -x['depois_de']):
     x = fp['depois_de']
     # corta a narração na pausa entre palavras mais próxima de "depois_de" e encaixa a fala do paciente ali
