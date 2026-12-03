@@ -42,7 +42,7 @@ e aplica o efeito no momento certo da fala. O resultado é um vídeo curto (4 a 
 | 15 | Zoom Seco | `zoom_seco` | `tempos`: momentos do soco de zoom (palavras fortes) |
 | 16 | Recorte Adesivo | `adesivo` | `fundo`: prints/fotos (ex.: feed do Instagram, sorrisos) que trocam atrás; opcional `texto` |
 | 17 | Lupa no Sorriso | `lupa` | `foto`: foto do sorriso de um paciente; opcional `texto` gigante atrás |
-| 18 | Órbita de Pacientes 3D | `orbita` | `fotos`: 6 a 12 fotos de pacientes; opcional `texto` gigante atrás. Os cards giram em 3D (perspectiva, os de trás desfocados), acompanham a cabeça, saem da mão dela (`"da_mao": false` desliga) e passam por trás do corpo. As fotos viram cards padronizados: sorriso no centro, mesma escala, foto ruim é melhorada. Opcionais: `velocidade` (0.8), `inclinacao` (13) |
+| 18 | Órbita de Pacientes 3D | `orbita` | `fotos`: 6 a 12 fotos de pacientes; opcional `texto` gigante atrás. Os cards giram em 3D (perspectiva, os de trás desfocados), acompanham a cabeça, saem da mão dela (`"da_mao": false` desliga) e passam por trás do corpo. As fotos viram cards padronizados: sorriso no centro, mesma escala, foto ruim é melhorada. Opcionais: `velocidade` (0.8), `inclinacao` (13). **Fotos da vida do paciente** (corpo inteiro, rua, Instagram): `"vida": true` — o card mostra o rosto e o colo, sem zoom na boca |
 
 ### Passo a passo
 1. `python3 <skill>/lib/setup.py --fala` (uma vez por conversa; baixa transcrição e recorte, ~1 min).

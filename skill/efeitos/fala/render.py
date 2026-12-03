@@ -164,7 +164,7 @@ for e in EF:
         import rosto as RO
         e['_fotos'] = []
         for p_ in e.get('fotos', [])[:12]:
-            try: q = Image.fromarray(RO.card_sorriso(Pth(p_), 220))
+            try: q = Image.fromarray(RO.card_sorriso(Pth(p_), 220, melhorar=not e.get('vida'), vida=bool(e.get('vida'))))
             except Exception: q = foto_quadrada(p_, 220)
             L = Image.new('RGBA', (240, 240), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
             d.rounded_rectangle((0, 0, 239, 239), 20, fill=(255, 255, 255, 255)); m = Image.new('L', (220, 220), 0)

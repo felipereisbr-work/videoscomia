@@ -179,8 +179,9 @@ def cabelo(rgb):
     return r.confidence_masks[-1].numpy_view().astype(np.float32).copy()
 
 # ------------------------------------------------------------------ cards padronizados
-def card_sorriso(path, lado=200, melhorar=True):
-    """Foto de paciente vira card quadrado com o SORRISO no centro (mesma escala em todos). Foto pequena/escura é melhorada."""
+def card_sorriso(path, lado=200, melhorar=True, vida=False):
+    """Foto de paciente vira card quadrado com o SORRISO no centro (mesma escala em todos). Foto pequena/escura é melhorada.
+    vida=True: foto da VIDA do paciente (corpo inteiro, rua, look): card com o ROSTO e o colo, sem zoom exagerado."""
     from vc import foto
     from ia import malha, melhorar_foto
     im = np.asarray(foto(path)); h, w = im.shape[:2]
@@ -191,10 +192,13 @@ def card_sorriso(path, lado=200, melhorar=True):
         if escura: im = np.clip((im.astype(np.float32) - im.mean()) * 1.05 + 120, 0, 255).astype(np.uint8)
     M = malha(im)
     if M is None:
-        s = min(im.shape[:2]); y0, x0 = (im.shape[0] - s) // 2, (im.shape[1] - s) // 2
+        s = min(im.shape[:2]); x0 = (im.shape[1] - s) // 2; y0 = int((im.shape[0] - s) * (0.15 if vida else 0.5))
         return cv2.resize(im[y0:y0 + s, x0:x0 + s], (lado, lado), interpolation=cv2.INTER_AREA)
     P = M[0]; ce, cd = P[61, :2], P[291, :2]; c = (ce + cd) / 2; c[1] -= np.linalg.norm(cd - ce) * 0.25
     s = np.linalg.norm(cd - ce) * 2.3                         # boca ocupa ~43% da largura do card, inteira
+    if vida:
+        s = float(min(im.shape[0], im.shape[1])); c = P[1, :2].copy(); c[1] += s * 0.15     # o maior quadrado, com o rosto no terço de cima
+        c[0] = np.clip(c[0], s / 2, im.shape[1] - s / 2); c[1] = np.clip(c[1], s / 2, im.shape[0] - s / 2)
     box = np.float32([[c[0] - s / 2, c[1] - s / 2], [c[0] + s / 2, c[1] - s / 2], [c[0] - s / 2, c[1] + s / 2]])
     A = cv2.getAffineTransform(box, np.float32([[0, 0], [lado, 0], [0, lado]]))
     return cv2.warpAffine(im, A, (lado, lado), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT)
