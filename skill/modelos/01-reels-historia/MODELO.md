@@ -63,7 +63,11 @@ Anote em uma linha o que acontece e o melhor segundo (ex.: "IMG_3757: paciente n
 | agradecimento e chamada final | dentista falando + print do Instagram no "clique no link" |
 
 - O dentista falando aparece entre os b-rolls (mais ou menos metade do tempo).
-- **Nunca repetir cena no mesmo vídeo:** cada vídeo e cada foto entra UMA vez só (a foto do depois da abertura também conta).
+- **Nunca repetir cena no mesmo vídeo.** CENA = o MOMENTO/AÇÃO, não o arquivo. O mesmo momento filmado em vários vídeos
+  (ex.: a paciente na mesa da consulta levantando e indo abraçar, gravada em 3 arquivos) é UMA cena: use uma vez só, num
+  bloco contínuo e na ordem em que aconteceu (levanta → abraça). Nunca mostre a pessoa levantando, depois sentada de novo,
+  depois levantando outra vez. Cada vídeo e cada foto entra uma vez só (a foto do depois da abertura também conta).
+  Antes de montar, agrupe os takes por momento (olhe as folhas: mesma roupa, mesmo lugar, mesma ação = mesmo momento).
   Faltou b-roll pra uma frase? Deixe o dentista falando — é melhor que repetir.
 - **Emoção casa com emoção:** abraço, sorriso, risada, reação no espelho/celular, choro, pulo de alegria entram SÓ nas frases
   de resultado e emoção da história ("quando ela se viu", "ela amou", "ficou lindo", "estou diferente", "dentinho de famosa",
