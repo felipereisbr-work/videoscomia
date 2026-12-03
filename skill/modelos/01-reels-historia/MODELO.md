@@ -62,8 +62,21 @@ Anote em uma linha o que acontece e o melhor segundo (ex.: "IMG_3757: paciente n
 | a vida mudou, autoestima | vídeos/fotos dele depois, vivendo (redes sociais) |
 | agradecimento e chamada final | dentista falando + print do Instagram no "clique no link" |
 
-- O dentista falando aparece entre os b-rolls (mais ou menos metade do tempo). Nunca dois b-rolls iguais seguidos.
-- **Cor:** a MAIORIA colorida. P&B só em 1 a 3 momentos (fotos da vida do paciente, um bastidor dramático). Nunca tudo P&B.
+- O dentista falando aparece entre os b-rolls (mais ou menos metade do tempo).
+- **Nunca repetir cena no mesmo vídeo:** cada vídeo e cada foto entra UMA vez só (a foto do depois da abertura também conta).
+  Faltou b-roll pra uma frase? Deixe o dentista falando — é melhor que repetir.
+- **Emoção casa com emoção:** abraço, sorriso, risada, reação no espelho/celular, choro, pulo de alegria entram SÓ nas frases
+  de resultado e emoção da história ("quando ela se viu", "ela amou", "ficou lindo", "estou diferente", "dentinho de famosa",
+  "autoestima", "obrigada por confiar"). Nunca use uma cena de emoção numa frase técnica (planejamento, procedimento) ou de
+  apresentação. E a cena mais forte (abraço, primeira reação) vai na frase mais forte.
+- **Vida pessoal do paciente tem prioridade:** quando a fala apresenta o paciente (o que ele é, o que faz, o dia a dia —
+  "ela é modelo, estilista..."), use os takes/fotos da VIDA dele que combinam com aquilo (trabalhando, desfilando, viajando,
+  com a família). Só sem esse material use bastidores da clínica no lugar.
+- **Cor:** a maioria colorida. **Uns 20% dos takes em P&B** (`"pb": true`) — ex.: 2 de 10 —, de preferência fotos da vida do
+  paciente ou um bastidor de clima. Nunca P&B numa cena de emoção do resultado.
+- **Take do tamanho da fala:** o trecho do vídeo precisa durar o tempo da frase. Veja a duração de cada take; se for curto,
+  encurte a cena (`ate`) ou escolha outro take. O render nunca congela o fim do take: ele recua o `inicio` e, no último caso,
+  deixa o take um pouco mais lento — e avisa em `avisos` (leia os avisos e corrija).
 - Fala do próprio paciente (`fala_paciente`): use o trecho mais forte dele, logo depois da frase do dentista que fala daquilo.
 
 ### 4. Conferir o vídeo final (OBRIGATÓRIO antes de entregar)

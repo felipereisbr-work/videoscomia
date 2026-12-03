@@ -192,6 +192,17 @@ if ab:
     BA = np.concatenate([rosto_banda(ab['antes']), rosto_banda(ab['depois'])], 1); BA[:, 538:542] = np.array(GOLD, np.float32)
     BA = np.concatenate([BA, np.zeros((H - BA.shape[0], W, 3), np.float32)], 0)
 VIS = sorted([dict(v, de=out_of(v['de']), ate=out_of(v['ate'])) for v in cfg.get('visuais', [])], key=lambda v: v['de'])
+# take nunca congela no fim: se o vídeo acaba antes do tempo da cena, começa mais cedo; se mesmo assim não der, fica um pouco mais lento
+vistos = {}
+for v in VIS:
+    if v['tipo'] in ('cheio', 'dividido', 'pronto') and eh_video(Pth(v['arquivo'])):
+        dv = info(Pth(v['arquivo']))['dur'] - 0.2; need = v['ate'] - v['de']; ini = v.get('inicio', 0)
+        if ini + need > dv: ini = max(0.0, dv - need)
+        v['inicio'] = ini; v['vel'] = min(1.0, max(0.5, (dv - ini) / max(0.1, need)))
+        if v['vel'] < 1: avisos.append(f"{v['arquivo']}: take curto para a fala — passou em {v['vel']:.0%} da velocidade (melhor: encurte a cena ou use outro take)")
+    k = (v['arquivo'], round(v.get('inicio', 0)))
+    if v['arquivo'] in vistos: avisos.append(f"{v['arquivo']} aparece mais de uma vez — regra: não repetir cena no mesmo vídeo")
+    vistos[v['arquivo']] = 1
 ESC = [dict(e, de=out_of(e['de']), ate=out_of(e['ate'])) for e in cfg.get('escrita', [])]
 LUZ = [out_of(x) for x in cfg.get('luz', [])]
 RC = cfg.get('recap'); RC = dict(RC, de=out_of(RC['de']), ate=out_of(RC['ate'])) if RC else None
@@ -233,15 +244,15 @@ def frame(t):
         else:
             lt = t - v['de']; tp = v['tipo']
             if tp == 'cheio':
-                f = zoom(vid(v['arquivo'], v.get('inicio', 0) + lt), 1.0 + 0.05 * clip01(lt / max(0.1, v['ate'] - v['de'])))
+                f = zoom(vid(v['arquivo'], v.get('inicio', 0) + lt * v.get('vel', 1)), 1.0 + 0.05 * clip01(lt / max(0.1, v['ate'] - v['de'])))
             elif tp == 'dividido':
-                c = vid(v['arquivo'], v.get('inicio', 0) + lt); c = zoom(c, 1.0 + 0.04 * clip01(lt / max(0.1, v['ate'] - v['de'])))
+                c = vid(v['arquivo'], v.get('inicio', 0) + lt * v.get('vel', 1)); c = zoom(c, 1.0 + 0.04 * clip01(lt / max(0.1, v['ate'] - v['de'])))
                 cy = v.get('centro_y', 960); y0 = int(np.clip(cy - (BAND + 40) / 2, 0, H - BAND - 40)); top = np.zeros((H, W, 3), np.float32); top[:BAND + 40] = c[y0:y0 + BAND + 40]
                 f = dividido(pb(top) if v.get('pb') else top, t)
             elif tp == 'foto':
                 f = zoom(foto_cheia(v['arquivo']), 1.0 + 0.06 * clip01(lt / max(0.1, v['ate'] - v['de'])), 540, 1100)
             elif tp == 'pronto':
-                f = vid(v['arquivo'], v.get('inicio', 0) + lt)
+                f = vid(v['arquivo'], v.get('inicio', 0) + lt * v.get('vel', 1))
             else: f = narrador(t)
             if v.get('pb') and tp != 'dividido': f = pb(f)
     for l0 in LUZ: f = leak(f, (t - l0 + 0.25) / 0.9)
