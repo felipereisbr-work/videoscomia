@@ -145,7 +145,12 @@ class Leitura:
         return s.last
 RD = {}
 def vid(path, t):
-    if path not in RD: RD[path] = Leitura(Pth(path))
+    if path not in RD:
+        while len(RD) >= 3:                              # no máximo 3 vídeos abertos ao mesmo tempo (memória do celular/servidor)
+            velho = next(iter(RD)); r_ = RD.pop(velho)
+            if r_.p: r_.p.kill(); r_.p.wait()
+        RD[path] = Leitura(Pth(path))
+    else: RD[path] = RD.pop(path)                        # mais usado por último vai pro fim da fila
     return RD[path].get(t).astype(np.float32)
 FOTOS = {}
 def foto_cheia(path):
