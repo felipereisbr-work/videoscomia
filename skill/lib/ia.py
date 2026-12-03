@@ -237,6 +237,50 @@ def transcrever_preciso(video, idioma='pt'):
     try: return transcrever(video, idioma)
     finally: _WMODEL = 'ggml-base.bin'
 
+
+def _energia(video):
+    from vc import FF
+    raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-i', video, '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    rms = np.sqrt(np.convolve(a ** 2, np.ones(320) / 320, 'same')[::320] + 1e-12)          # 50 valores por segundo
+    return a, rms
+
+def trechos_de_fala(video, gap=0.3):
+    """[(t0, t1), ...] onde tem voz (pelo volume). Pausas menores que `gap` ficam dentro do trecho."""
+    _, rms = _energia(video); thr = max(0.008, float(np.percentile(rms, 20)) * 3); v = rms > thr; out = []; k = 0
+    while k < len(v):
+        if v[k]:
+            j = k
+            while j < len(v) and (v[j] or (j + int(gap * 50) < len(v) and v[j:j + int(gap * 50)].any())): j += 1
+            if j - k >= 5: out.append((k / 50, j / 50))
+            k = j
+        k += 1
+    return out
+
+def silencio_perto(video, t, raio=0.25, _cache={}):
+    """O ponto mais silencioso perto de t (para cortar entre palavras, nunca no meio)."""
+    if video not in _cache: _cache[video] = _energia(video)[1]
+    rms = _cache[video]; c = int(t * 50); lo, hi = max(0, c - int(raio * 50)), min(len(rms), c + int(raio * 50) + 1)
+    return (lo + int(np.argmin(rms[lo:hi]))) / 50 if hi > lo else t
+
+def transcrever_fala(video, idioma='pt', alvo=9.0):
+    """Transcrição para EDITAR fala. Corta o áudio em pedaços de ~9 s onde tem voz e transcreve cada um.
+    Em áudio longo o Whisper "limpa" gaguejos e frases repetidas e os tempos escorregam; em pedaços curtos que começam
+    na voz ele mostra a fala como ela é (ex.: "clique no perfil aqui do meu... então clique no link")."""
+    import tempfile, wave
+    a, _ = _energia(video); sr = 16000; regs = trechos_de_fala(video); grupos = []
+    for r in regs:
+        if grupos and r[1] - grupos[-1][0] <= alvo: grupos[-1] = (grupos[-1][0], r[1])
+        else: grupos.append(r)
+    out = []; tmp = tempfile.mkdtemp()
+    for i, (g0, g1) in enumerate(grupos):
+        c0, c1 = max(0.0, g0 - 0.12), min(len(a) / sr, g1 + 0.15)
+        fn = os.path.join(tmp, f'p{i}.wav'); pcm = (a[int(c0 * sr):int(c1 * sr)] * 32767).astype(np.int16)
+        with wave.open(fn, 'wb') as wv: wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(sr); wv.writeframes(pcm.tobytes())
+        for w in transcrever(fn, idioma):
+            if w['w'].strip() and not w['w'].startswith('['): out.append({**w, 't0': round(w['t0'] + c0, 3), 't1': round(w['t1'] + c0, 3)})
+    return out
+
 # ------------------------------------------------------------------ 6) quem está falando
 def falantes(video, n=None):
     """Separa quem fala em cada trecho: [{"t0": s, "t1": s, "falante": 0}, ...]. n = número de pessoas (se souber)."""

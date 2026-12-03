@@ -42,8 +42,8 @@ NAR = Pth(cfg['narracao']); inf = info(NAR); avisos = []
 cache = os.path.splitext(OUT)[0] + '_palavras.json'
 if os.path.exists(cache) and '--palavras' not in sys.argv: TR = json.load(open(cache))
 else:
-    TR = {'narracao': ia.transcrever(NAR)}
-    for fp in cfg.get('fala_paciente', []): TR[fp['arquivo']] = ia.transcrever(Pth(fp['arquivo']))
+    TR = {'narracao': ia.transcrever_fala(NAR)}                 # em pedaços curtos: mostra gaguejos, repetições e "né" com o tempo certo
+    for fp in cfg.get('fala_paciente', []): TR[fp['arquivo']] = ia.transcrever_fala(Pth(fp['arquivo']))
     json.dump(TR, open(cache, 'w'), ensure_ascii=False)
 if '--palavras' in sys.argv:
     print(json.dumps({'palavras': TR, 'duracao_narracao': inf['dur'], 'arquivo': cache}, ensure_ascii=False)); sys.exit()
@@ -57,7 +57,8 @@ for t_, b in cfg.get('correcoes_tempo', []):          # corrige UMA palavra, a q
     if w and abs(w['t0'] - t_) < 0.3: w['w'] = b
 
 # ------------------------------------------------------------------ cortes: pedaços da narração sem pausas + fala do paciente
-tre = cfg.get('trechos') or [[0, inf['dur']]]; tirar = cfg.get('tirar', [])
+tre = cfg.get('trechos') or [[0, inf['dur']]]
+tirar = [[ia.silencio_perto(NAR, a, 0.15), ia.silencio_perto(NAR, b, 0.15)] for a, b in cfg.get('tirar', [])]   # corta no silêncio entre as palavras
 dentro = lambda w: any(a - 0.01 <= w['t0'] and w['t1'] <= b + 0.01 for a, b in tre) and not any(a <= (w['t0'] + w['t1']) / 2 <= b for a, b in tirar)
 ws = [w for w in TR['narracao'] if dentro(w)]
 if not ws: sys.exit('nenhuma palavra dentro dos trechos escolhidos')
