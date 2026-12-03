@@ -4,7 +4,7 @@ Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos d
 
 ## Modelo 1 — Reels História (✅ pronto)
 
-**O que mandar:** o vídeo do dentista contando a história do paciente, fotos de antes e depois do rosto, o print do seu Instagram. Se tiver: vídeo do paciente falando, bastidores, clínica, sessão de fotos, momentos de vida.
+**O que mandar:** o **vídeo principal da história** (você sozinho, olhando pra câmera, contando a história do paciente do começo ao fim, de 40 s a 1min30, sem edição), fotos de antes e depois do rosto e o print do seu Instagram. Se tiver: vídeo do paciente falando, bastidores, clínica, sessão de fotos, momentos de vida.
 
 ```
 VideoClínica IA — modelo 1 (Reels História). Antes de tudo, rode no terminal:
