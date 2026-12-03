@@ -44,7 +44,7 @@ DEST = {norm(d) for d in cfg.get('destaques', [])}
 F_CAP = fonte('Montserrat', 64, 900); F_DEST = fonte('PlayfairDisplay-Italic', 100, 900); F_IMP = fonte('Anton', 124)
 IMP = {norm(d) for d in cfg.get('impacto', [])}
 Y_CAP = 1480
-F_DISC = fonte('Montserrat', 40, 600); Y_DISC = 1520
+F_DISC = fonte('Montserrat', 50, 700); Y_DISC = 1510
 PAL_INI = {id(w): w for k, w in enumerate(PAL) if k == 0 or (PAL[k - 1]['w'][-1:] in '.!?')}   # palavra que começa frase
 def blocos(pal):
     out, cur = [], []
@@ -68,7 +68,7 @@ def legenda(f, t):
         if not txt: return f
         txt = txt[0].upper() + txt[1:] if bl[0] is PAL_INI.get(id(bl[0])) else txt
         ft = F_DISC
-        while ft.getlength(txt) > W - 160 and ft.size > 28: ft = fonte('Montserrat', ft.size - 2, 600)
+        while ft.getlength(txt) > W - 160 and ft.size > 30: ft = fonte('Montserrat', ft.size - 2, 700)
         tw = int(ft.getlength(txt)) + 60; th = ft.size * 2 + 20
         sh = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); ImageDraw.Draw(sh).text((tw / 2, th / 2 + 3), txt, font=ft, fill=(0, 0, 0, 170), anchor='mm')
         sh = sh.filter(ImageFilter.GaussianBlur(4)); ImageDraw.Draw(sh).text((tw / 2, th / 2), txt, font=ft, fill=(255, 255, 255, 255), anchor='mm')

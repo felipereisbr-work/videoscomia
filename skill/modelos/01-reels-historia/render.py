@@ -71,6 +71,8 @@ pieces.append(cur)
 pieces = [['narracao', max(0, s - 0.05), e + 0.10] for s, e in pieces]
 for k in range(len(pieces) - 1):
     if pieces[k][2] > pieces[k + 1][1]: pieces[k][2] = pieces[k + 1][1]
+if pieces[-1][0] == 'narracao':                       # final respira: ~0,8 s depois da última palavra (nunca termina seco)
+    pieces[-1][2] = min(inf['dur'] - 0.05, pieces[-1][2] + cfg.get('respiro_final', 0.8))
 for a, b in tirar:                                    # o "tirar" corta o ÁUDIO exatamente ali (não só as palavras inteiras)
     novo = []
     for p_ in pieces:
@@ -194,11 +196,16 @@ ESC = [dict(e, de=out_of(e['de']), ate=out_of(e['ate'])) for e in cfg.get('escri
 LUZ = [out_of(x) for x in cfg.get('luz', [])]
 RC = cfg.get('recap'); RC = dict(RC, de=out_of(RC['de']), ate=out_of(RC['ate'])) if RC else None
 PR = cfg.get('print'); PRT = out_of(PR['de']) if PR else None
-if PR:
-    im = foto(Pth(PR['arquivo'])); sc = min(900 / im.width, 900 / im.height); im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
+if PR:                                                # só o CABEÇALHO do perfil (foto, @, nome, números), num card pequeno — como a referência
+    im = foto(Pth(PR['arquivo'])); rc = PR.get('recorte', [0.0, 0.065, 1.0, 0.230])   # frações da imagem: x0, y0, x1, y1
+    if len(rc) == 2: rc = [0.0, rc[0], 1.0, rc[1]]
+    im = im.crop((int(rc[0] * im.width), int(rc[1] * im.height), int(rc[2] * im.width), int(rc[3] * im.height)))
+    sc = PR.get('largura', 600) / im.width; im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
     L = Image.new('RGBA', (im.width + 60, im.height + 60), (0, 0, 0, 0)); sh = Image.new('L', L.size, 0)
-    ImageDraw.Draw(sh).rounded_rectangle((30, 38, 30 + im.width, 38 + im.height), 30, fill=120); L.putalpha(sh.filter(ImageFilter.GaussianBlur(14)))
-    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 28, fill=255); L.paste(im, (30, 30), m); PCARD = L
+    ImageDraw.Draw(sh).rounded_rectangle((30, 36, 30 + im.width, 36 + im.height), 22, fill=90); L.putalpha(sh.filter(ImageFilter.GaussianBlur(12)))
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 20, fill=255); L.paste(im, (30, 30), m); PCARD = L
+    if '--card' in sys.argv:                          # confere o card antes de gerar
+        out_ = os.path.splitext(OUT)[0] + '_card.png'; PCARD.save(out_); print(json.dumps({'card': out_})); sys.exit()
 FHW = fonte('LaBelleAurore', 72); FRC = fonte('Anton', 110)
 CORTES = sorted({round(v['de'], 2) for v in VIS} | set(LUZ) | ({PRT} if PR else set()))
 
@@ -248,13 +255,13 @@ def frame(t):
             s = e['texto']; n_ = max(1, int(len(s) * clip01((t - e['de']) / max(0.3, len(s) / 16)))); y = 1180 + 92 * e.get('linha', 0)
             d.text((92, y + 3), s[:n_], font=FHW, fill=(0, 0, 0, 120), anchor='ls'); d.text((90, y), s[:n_], font=FHW, fill=(255, 255, 255, 255), anchor='ls')
     if PR and t >= PRT:
-        u = clip01((t - PRT) / 0.35); sc = 0.6 + 0.4 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2)
+        u = clip01((t - PRT) / 0.4); sc = 0.25 + 0.75 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2)
         c = PCARD.resize((max(1, int(PCARD.width * sc)), max(1, int(PCARD.height * sc))), Image.LANCZOS)
         if u < 1: c.putalpha(c.split()[3].point(lambda v_: int(v_ * min(1, u * 2.5))))
-        L.alpha_composite(c, (int(W / 2 - c.width / 2), int(1150 - c.height / 2)))
+        L.alpha_composite(c, (int(W / 2 - c.width / 2), int(PR.get('y', 1340) - c.height / 2)))
     f = textos_rgba(f, L)
-    if not (PR and t >= PRT): f = legenda(f, t)
-    return f * clip01(t / 0.12) * clip01((DUR - t) / 0.35)
+    f = legenda(f, t)                                   # a legenda continua embaixo do card, como na referência
+    return f * clip01(t / 0.12) * clip01((DUR - t) / 0.5)
 
 # ------------------------------------------------------------------ áudio: narração + fala do paciente (mesmo volume) + música baixinha opcional
 def audio(path):
@@ -275,7 +282,7 @@ def audio(path):
         raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-i', cfg['musica'], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
         mus = np.frombuffer(raw, np.float32).copy(); mus = np.tile(mus, int(len(out) / max(1, len(mus))) + 1)[:len(out)]
         mus *= 0.10 / max(1e-6, rms(mus)) * rms(out[out != 0]) ; out += mus * 0.9
-    out = out[:int(DUR * SR)]; out[-int(0.3 * SR):] *= np.linspace(1, 0, int(0.3 * SR))
+    out = out[:int(DUR * SR)]; out[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))
     open(path, 'wb').write(np.clip(out, -1, 1).astype(np.float32).tobytes()); return SR
 
 wav = os.path.splitext(OUT)[0] + '_audio.f32'; SR = audio(wav)

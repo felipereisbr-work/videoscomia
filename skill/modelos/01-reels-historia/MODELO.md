@@ -13,6 +13,10 @@ Duração: 40 a 90 s, o tamanho da narração depois de cortadas as pausas.
 - **Planejamento:** em um momento do caso, entra a animação do planejamento do sorriso. Gere antes o **modelo 6**
   e coloque como `{"tipo": "pronto", "arquivo": "planejamento.mp4", "inicio": 3}`.
 - **Final:** sempre o **print real do Instagram do dentista** que ele mandou (`print`). Nunca invente um print.
+  Entra só o **cabeçalho** do perfil (foto, @, nome, posts/seguidores), num card pequeno, quando ele diz "clique no link do perfil",
+  com a legenda continuando embaixo. Confira o card antes: rode com `--card` e abra a imagem `_card.png`.
+  Se cortou errado (pegou a bio ou cortou os números), ajuste `"recorte": [y0, y1]` em frações da altura do print (padrão `[0.065, 0.230]`).
+- **Fim:** o vídeo respira ~0,8 s depois da última palavra e escurece (nunca termina seco). Ajuste com `"respiro_final"`.
 - **Takes:** cada um com pelo menos ~1 s. Nada de nome de paciente na tela. O sorriso sempre inteiro.
 
 ## Material que o dentista manda
