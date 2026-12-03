@@ -26,6 +26,48 @@ Duração: 40 a 90 s, o tamanho da narração depois de cortadas as pausas.
   - Se o vídeo que veio já está editado (com legenda, cortes ou fotos por cima), peça o vídeo original, sem edição.
 - **Opcional:** vídeo do paciente falando, vídeos de bastidores, clínica, sessão de fotos, Instagram do paciente e momentos de vida.
 
+
+## Roteiro inteligente (OBRIGATÓRIO — é isso que separa um vídeo bom de um vídeo amador)
+Referência a seguir 100%: `exemplos/videos-finais-exemplo/video-final-reels-historia-1.mp4` no GitHub.
+
+### 1. Limpar a fala (leia a transcrição INTEIRA, palavra por palavra, com os tempos)
+- Tire com `tirar`: erros, frase errada, gaguejo, palavra repetida ("mais mais"), falso começo, frase que não termina,
+  vícios de linguagem ("né", "tipo", "assim", "então" repetido, "é...", "hã"), e trecho confuso que não dá pra entender.
+- Corte sempre **entre palavras** (fim de uma palavra → começo da próxima), nunca no meio. As pausas > 0,3 s já saem sozinhas.
+- Frase bagunçada (ex.: "clique no perfil aqui no meu link aqui do meu perfil") vira uma frase limpa tirando os pedaços
+  certos ("clique no link aqui do meu perfil"). Se não der pra limpar sem ficar estranho, tire a frase inteira.
+- Legenda: corrija as palavras que a transcrição errou com `correcoes` (todas as vezes) ou `correcoes_tempo`
+  (`[[95.0, "no"]]` = só a palavra que começa nesse segundo). Ex.: "exagiros" → "exageros", "armônica" → "harmônica".
+- Nome do paciente não aparece escrito na tela: troque por `""` em `correcoes`.
+
+### 2. Assistir os b-rolls antes de escolher
+Para CADA vídeo e foto que o dentista mandou, gere uma folha de quadros e olhe:
+`ffmpeg -i take.mov -vf "fps=1,scale=-2:300,tile=8x2" -frames:v 1 folha_take.jpg`
+Anote em uma linha o que acontece e o melhor segundo (ex.: "IMG_3757: paciente na cadeira vendo o sorriso no celular, reação forte em 2 s").
+
+### 3. Casar cada frase com a cena que mais combina pelo SENTIDO
+| a fala diz... | entra |
+|---|---|
+| o paciente chegou / o que ele queria (1ª frase) | abertura: antes \| depois em cima, dentista embaixo |
+| a fala do próprio paciente citada ("ela falou: eu gosto do meu sorriso...") | foto do DEPOIS em tela cheia com aproximação lenta |
+| quem ele é: profissão, vida, estilo | fotos/vídeos da vida dele (P&B fica bonito aqui), em tela dividida |
+| objetivo, planejamento, "refinar", "não criar exageros" | o planejamento na tela / consulta |
+| "trabalhamos com detalhes e precisão" | close do procedimento |
+| "proporção", "naturalidade", o resultado | foto do depois (com escrita à mão) |
+| "quando ele se viu pela primeira vez" / a reação | o vídeo da reação (espelho, celular, abraço), tela dividida |
+| a vida mudou, autoestima | vídeos/fotos dele depois, vivendo (redes sociais) |
+| agradecimento e chamada final | dentista falando + print do Instagram no "clique no link" |
+
+- O dentista falando aparece entre os b-rolls (mais ou menos metade do tempo). Nunca dois b-rolls iguais seguidos.
+- **Cor:** a MAIORIA colorida. P&B só em 1 a 3 momentos (fotos da vida do paciente, um bastidor dramático). Nunca tudo P&B.
+- Fala do próprio paciente (`fala_paciente`): use o trecho mais forte dele, logo depois da frase do dentista que fala daquilo.
+
+### 4. Conferir o vídeo final (OBRIGATÓRIO antes de entregar)
+- Transcreva o vídeo gerado: `python3 -c "import sys; sys.path.insert(0,'<skill>/lib'); import ia, json; print(' '.join(w['w'] for w in ia.transcrever('<saida.mp4>')))"`
+  e LEIA: tem que soar como uma fala contínua e natural, sem palavra cortada, repetida ou frase quebrada.
+  Achou erro? ajuste `tirar` e gere de novo.
+- Olhe a folha de quadros: cada cena combina com o que está sendo dito? maioria colorida? sorriso inteiro?
+
 ## Passo a passo
 1. `python3 <skill>/lib/setup.py --fala`
 2. Escreva `plano.json` só com `{"narracao": "video.mov", "fala_paciente": [{"arquivo": "paciente.mov", "depois_de": 0, "de": 0, "ate": 1}]}`
@@ -33,15 +75,15 @@ Duração: 40 a 90 s, o tamanho da narração depois de cortadas as pausas.
    `python3 <skill>/modelos/01-reels-historia/render.py plano.json /mnt/user-data/outputs/Reels_Historia.mp4 --palavras`
    O comando devolve todas as palavras com o tempo, da narração e do paciente.
 3. Leia a história e monte o plano completo (formato no topo do `render.py`):
-   - `trechos` e `tirar`: tire erros, repetições e frases que não somam. As pausas são cortadas sozinhas.
+   - `trechos` e `tirar`: siga o **Roteiro inteligente, passo 1** (limpar a fala).
    - `abertura.ate`: no fim da primeira frase, entre 4 e 6 s.
-   - `visuais`: a cada frase que fala de algo que dá pra mostrar, coloque o vídeo ou a foto daquilo. Use `cheio` para tela cheia
-     e `dividido` para o vídeo em cima com o dentista embaixo. Bastidores em P&B (`"pb": true`) ficam bonitos.
-     Intercale com o dentista falando.
+   - `visuais`: siga o **Roteiro inteligente, passos 2 e 3** (assistir os b-rolls e casar com a fala). `cheio` = tela cheia,
+     `dividido` = vídeo em cima com o dentista embaixo. A maioria colorida; P&B (`"pb": true`) só em 1 a 3 momentos.
    - `fala_paciente`: `depois_de` = o tempo em que o dentista termina a frase que cita o paciente.
    - `escrita`: 1 a 3 frases curtas escritas à mão, quando ele enumera ou diz algo marcante.
    - `luz`: 1 ou 2 momentos de virada (a revelação do resultado).
-   - `destaques` / `impacto`: 2 a 4 palavras-chave da história.
+   - Legenda: pequena e discreta (padrão do modelo, como a referência). `destaques` / `impacto` só se usar `"legenda_estilo": "forte"`.
    - `print`: o print do Instagram, quando ele diz "me segue / visita meu perfil" ou nos últimos 3 a 4 s.
 4. Rode sem `--palavras`. O vídeo leva de 2 a 6 minutos.
-5. Confira a folha de quadros: abertura, a ordem dos takes, a fala do paciente no lugar e o print no final.
+5. **Roteiro inteligente, passo 4:** transcreva o vídeo final e leia (cortes naturais), e confira a folha de quadros
+   (cada cena com a frase certa, maioria colorida, fala do paciente no lugar, print no final). Corrija e gere de novo se precisar.

@@ -44,6 +44,8 @@ DEST = {norm(d) for d in cfg.get('destaques', [])}
 F_CAP = fonte('Montserrat', 64, 900); F_DEST = fonte('PlayfairDisplay-Italic', 100, 900); F_IMP = fonte('Anton', 124)
 IMP = {norm(d) for d in cfg.get('impacto', [])}
 Y_CAP = 1480
+F_DISC = fonte('Montserrat', 40, 600); Y_DISC = 1520
+PAL_INI = {id(w): w for k, w in enumerate(PAL) if k == 0 or (PAL[k - 1]['w'][-1:] in '.!?')}   # palavra que começa frase
 def blocos(pal):
     out, cur = [], []
     for k, w in enumerate(pal):
@@ -61,6 +63,17 @@ def legenda(f, t):
     bl = next((b for b in BL if b[0]['t0'] - 0.05 <= t < (b[-1]['t1'] + 0.25)), None)
     if not bl: return f
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    if cfg.get('legenda_estilo') == 'discreta':          # modelos 1 e 2: legenda pequena, frase normal, sem caixa alta (como a referência)
+        txt = ' '.join(w['w'] for w in bl if w['w']).strip()
+        if not txt: return f
+        txt = txt[0].upper() + txt[1:] if bl[0] is PAL_INI.get(id(bl[0])) else txt
+        ft = F_DISC
+        while ft.getlength(txt) > W - 160 and ft.size > 28: ft = fonte('Montserrat', ft.size - 2, 600)
+        tw = int(ft.getlength(txt)) + 60; th = ft.size * 2 + 20
+        sh = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); ImageDraw.Draw(sh).text((tw / 2, th / 2 + 3), txt, font=ft, fill=(0, 0, 0, 170), anchor='mm')
+        sh = sh.filter(ImageFilter.GaussianBlur(4)); ImageDraw.Draw(sh).text((tw / 2, th / 2), txt, font=ft, fill=(255, 255, 255, 255), anchor='mm')
+        L.alpha_composite(sh, (int(W / 2 - tw / 2), int(Y_DISC - th / 2)))
+        return textos_rgba(f, L)
     Y_CAP = 1790 if any(e['tipo'] == 'moldura' and e.get('t0', T_IN) <= t < e.get('t1', T_OUT) for e in EF) else globals()['Y_CAP']
     if len(bl) == 1 and norm(bl[0]['w']) in DEST:
         d.text((W / 2, Y_CAP), bl[0]['w'].strip('.,!?').lower(), font=F_DEST, fill=GOLD + (255,), anchor='mm', stroke_width=4, stroke_fill=(40, 28, 12, 255))
@@ -76,7 +89,11 @@ def legenda(f, t):
             x += ft.getlength(s_ + ' ')
     return textos_rgba(f, L)
 def textos_rgba(f, L):
-    a = np.asarray(L, np.float32); m = a[..., 3:4] / 255; return f * (1 - m) + a[..., :3] * m
+    bb = L.getbbox()                                   # só a área com texto (muito mais rápido que a tela inteira)
+    if not bb: return f
+    x0, y0, x1, y1 = bb; a = np.asarray(L.crop(bb), np.float32); m = a[..., 3:4] / 255
+    f = np.array(f, np.float32, copy=True); f[y0:y1, x0:x1] = f[y0:y1, x0:x1] * (1 - m) + a[..., :3] * m
+    return f
 
 # ------------------------------------------------------------------ apoio
 PRECISA_MASCARA = any(e['tipo'] in ('texto_atras', 'moldura', 'adesivo', 'lupa', 'orbita') for e in EF)

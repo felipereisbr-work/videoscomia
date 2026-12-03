@@ -36,6 +36,7 @@ import ia
 from PIL import Image, ImageDraw, ImageFilter
 
 cfg = json.load(open(sys.argv[1])); OUT = sys.argv[2]
+cfg.setdefault('legenda_estilo', 'discreta')            # legenda pequena e elegante, como o vídeo de referência
 base = os.path.dirname(os.path.abspath(sys.argv[1])); Pth = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
 NAR = Pth(cfg['narracao']); inf = info(NAR); avisos = []
 cache = os.path.splitext(OUT)[0] + '_palavras.json'
@@ -51,6 +52,9 @@ for lst in TR.values():
     for w in lst:
         for a, b in (cfg.get('correcoes') or {}).items():
             if norm(w['w']) == norm(a): w['w'] = b
+for t_, b in cfg.get('correcoes_tempo', []):          # corrige UMA palavra, a que começa nesse segundo da narração: [[95.0, "no"]]
+    w = min(TR['narracao'], key=lambda w: abs(w['t0'] - t_), default=None)
+    if w and abs(w['t0'] - t_) < 0.3: w['w'] = b
 
 # ------------------------------------------------------------------ cortes: pedaços da narração sem pausas + fala do paciente
 tre = cfg.get('trechos') or [[0, inf['dur']]]; tirar = cfg.get('tirar', [])
