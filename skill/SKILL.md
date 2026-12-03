@@ -56,7 +56,13 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
 6. **Troca de take com tempo mínimo.** Nada de cortes rápidos demais: cada take fica pelo menos ~1 s na tela
    (os scripts usam no máximo 120 batidas por minuto; música mais rápida é cortada em uma batida sim, outra não).
 7. Formato de saída: vertical 1080x1920, 30 fps, áudio em -14 LUFS (os scripts já fazem isso).
-8. **Nunca repetir cena** (cena = o momento, não o arquivo) e **nunca deixar take travar** no fim. Todo vídeo passa pelo conferente (passo 5).
+8. **Nunca repetir cena** (cena = o momento, não o arquivo) e **nunca deixar take travar** no fim. Todo vídeo passa pelo conferente (passo 6).
+9. **Fala perfeita (regra básica de TODO vídeo com alguém falando — dentista, paciente, depoimento, reação):**
+   transcreva SEMPRE e tire tudo que atrapalha: vícios de linguagem ("né", "tipo", "assim", "hã", "então" repetido),
+   pausas e espaços, gaguejos, recomeços ("clique no perfil aqui do meu... então clique no link" → fica só o segundo),
+   palavra repetida, falso começo, frase errada ou que não termina. O corte é sempre no silêncio entre as palavras,
+   nunca no meio de uma, e o final respira (~0,8 s). Use `lib/limpar_fala.py` (passo 4) e confira no conferente (passo 6).
+   A legenda também sai correta: corrija as palavras que a transcrição errou.
 
 ## Passo a passo (todo modelo)
 
@@ -73,8 +79,13 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
    roupa e ação = o mesmo momento, mesmo que em vários arquivos). Classifique (antes/depois, de frente/lado/boca, bastidor,
    emoção/reação, vida pessoal). Se faltar algo obrigatório, peça em uma frase só o que falta.
 3. **Música:** `python3 <skill>/lib/musica.py "<modelo>"` → use o `caminho` devolvido. Se o usuário mandou música, use a dele.
-4. **Montar:** siga o `MODELO.md` da pasta do modelo (escreve o `material.json` e roda o `render.py`). Leia os `avisos` do render.
-5. **Conferente automático (OBRIGATÓRIO, em TODO vídeo, antes de entregar):**
+4. **Limpar a fala (todo vídeo com alguém falando, ANTES de montar):**
+   `python3 <skill>/lib/limpar_fala.py video.mov --palavras` → leia TODAS as palavras e os `suspeitos` (vícios, repetições, recomeços)
+   e decida o que sai. Depois: `python3 <skill>/lib/limpar_fala.py video.mov video_limpo.mp4 '{"tirar": [[t0, t1], ...]}'`
+   (`"de"`/`"ate"` pra usar só um trecho). Leia a `fala_limpa` inteira; sobrou algo? ajuste e gere de novo.
+   Use o **vídeo limpo** no modelo/efeito. (Modelos 1 e 2 limpam dentro do próprio plano, com `trechos`/`tirar` — mesma regra.)
+5. **Montar:** siga o `MODELO.md` da pasta do modelo (escreve o `material.json` e roda o `render.py`). Leia os `avisos` do render.
+6. **Conferente automático (OBRIGATÓRIO, em TODO vídeo, antes de entregar):**
    `python3 <skill>/lib/conferir.py <video_final.mp4> <material_ou_plano.json>`
    Ele faz folhas com um quadro a cada 0,5 s do vídeo INTEIRO e acusa: take curto/travado, a mesma cena (momento) repetida,
    arquivo repetido, P&B demais, vício de linguagem ("né", "tipo"), palavra repetida e final seco.
@@ -83,7 +94,7 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
      script não pega: sorriso inteiro em todos os quadros, nenhum canto de boca cortado, cada cena combinando com a fala,
      cena de emoção nas falas de emoção, nada esticado/deformado, take feio (teto, borrado, tremido).
    - Só entregue quando o conferente não acusar nada e você tiver olhado todas as folhas.
-6. **Entregar:** salve o vídeo em `/mnt/user-data/outputs/` e mande o .mp4 com uma frase. Ofereça uma vez: "quer outra versão com outra música?".
+7. **Entregar:** salve o vídeo em `/mnt/user-data/outputs/` e mande o .mp4 com uma frase. Ofereça uma vez: "quer outra versão com outra música?".
 
 Arquivos enviados pelo celular têm limite de 30 MB cada. Se o vídeo do usuário não subir, peça para mandar
 um trecho mais curto (5 a 15 s) ou gravado em 1080p.

@@ -43,7 +43,7 @@ falas = sorted({c['arquivo'] for c in CENAS if c['tipo'] == 'fala'})
 cache = os.path.splitext(OUT)[0] + '_palavras.json'
 if falas and (not os.path.exists(cache) or '--palavras' in sys.argv):
     import ia
-    TR = {a: ia.transcrever(Pth(a)) for a in falas}; json.dump(TR, open(cache, 'w'), ensure_ascii=False)
+    TR = {a: ia.transcrever_fala(Pth(a)) for a in falas}; json.dump(TR, open(cache, 'w'), ensure_ascii=False)
 else: TR = json.load(open(cache)) if falas else {}
 if '--palavras' in sys.argv: print(json.dumps({'palavras': TR, 'arquivo': cache}, ensure_ascii=False)); sys.exit()
 norm = lambda s: re.sub(r'[^\wà-ú]', '', s.lower())

@@ -73,3 +73,6 @@ e aplica o efeito no momento certo da fala. O resultado é um vídeo curto (4 a 
 ```
 Dá pra combinar efeitos no mesmo vídeo, desde que em momentos diferentes. Exemplos: pb + carimbo, ou checklist + zoom_seco.
 Fotos e vídeos de pacientes: nunca colocar nome de paciente na tela.
+
+
+**Antes de qualquer efeito 6 a 18:** limpe a fala do vídeo com `lib/limpar_fala.py` (vícios, pausas, recomeços — regra 9 do SKILL.md) e use o vídeo LIMPO no efeito.

@@ -28,7 +28,7 @@ VID = Pth(cfg['video']); inf = info(VID)
 pal_cache = os.path.splitext(OUT)[0] + '_palavras.json'
 if os.path.exists(pal_cache) and '--palavras' not in sys.argv: PAL = json.load(open(pal_cache))
 else:
-    PAL = ia.transcrever(VID); json.dump(PAL, open(pal_cache, 'w'), ensure_ascii=False)
+    PAL = ia.transcrever_fala(VID); json.dump(PAL, open(pal_cache, 'w'), ensure_ascii=False)
 if '--palavras' in sys.argv:
     print(json.dumps({'palavras': PAL, 'duracao': inf['dur'], 'arquivo': pal_cache}, ensure_ascii=False)); sys.exit()
 norm = lambda s: re.sub(r'[^\wà-ú]', '', s.lower())
