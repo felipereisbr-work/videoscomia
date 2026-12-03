@@ -84,6 +84,7 @@ Anote em uma linha o que acontece e o melhor segundo (ex.: "IMG_3757: paciente n
 - Fala do próprio paciente (`fala_paciente`): use o trecho mais forte dele, logo depois da frase do dentista que fala daquilo.
 
 ### 4. Conferir o vídeo final (OBRIGATÓRIO antes de entregar)
+- Rode o conferente: `python3 <skill>/lib/conferir.py <saida.mp4> plano.json` — corrija tudo que ele acusar e olhe TODAS as folhas.
 - Transcreva o vídeo gerado: `python3 -c "import sys; sys.path.insert(0,'<skill>/lib'); import ia, json; print(' '.join(w['w'] for w in ia.transcrever('<saida.mp4>')))"`
   e LEIA: tem que soar como uma fala contínua e natural, sem palavra cortada, repetida ou frase quebrada.
   Achou erro? ajuste `tirar` e gere de novo. Ainda sobrou um pedaço (ex.: o "né" ou o nome)? Veja o volume em volta

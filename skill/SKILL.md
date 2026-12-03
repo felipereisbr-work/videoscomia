@@ -56,6 +56,7 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
 6. **Troca de take com tempo mínimo.** Nada de cortes rápidos demais: cada take fica pelo menos ~1 s na tela
    (os scripts usam no máximo 120 batidas por minuto; música mais rápida é cortada em uma batida sim, outra não).
 7. Formato de saída: vertical 1080x1920, 30 fps, áudio em -14 LUFS (os scripts já fazem isso).
+8. **Nunca repetir cena** (cena = o momento, não o arquivo) e **nunca deixar take travar** no fim. Todo vídeo passa pelo conferente (passo 5).
 
 ## Passo a passo (todo modelo)
 
@@ -65,13 +66,23 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
    (para efeitos 6 a 18 e modelos com o dentista falando: `python3 <skill>/lib/setup.py --fala`)
    (efeitos 1, 2, 4, 19, modelo 6 e começo automático no sorriso dos modelos 3 e 5: some `--3d` — malha real do rosto,
    contorno real de cada dente e medidor de sorriso. Sem `--3d` os efeitos 1, 2, 4 e o modelo 6 ainda funcionam, na versão simples)
-2. **Separar o material:** olhe cada foto/vídeo que o usuário mandou e classifique (antes/depois, de frente/lado/boca,
-   bastidor). Se faltar algo obrigatório, peça em uma frase só o que falta.
+2. **Assistir TODO o material:** pra cada vídeo que o usuário mandou, gere uma folha com MUITOS quadros (2 por segundo,
+   o vídeo inteiro) e olhe todas:
+   `ffmpeg -i take.mov -vf "fps=2,scale=-2:300,tile=8x4" folha_take_%02d.jpg`
+   Anote em uma linha por take: o que acontece, onde, com que roupa, e o melhor segundo. **Agrupe por momento** (mesmo lugar,
+   roupa e ação = o mesmo momento, mesmo que em vários arquivos). Classifique (antes/depois, de frente/lado/boca, bastidor,
+   emoção/reação, vida pessoal). Se faltar algo obrigatório, peça em uma frase só o que falta.
 3. **Música:** `python3 <skill>/lib/musica.py "<modelo>"` → use o `caminho` devolvido. Se o usuário mandou música, use a dele.
-4. **Montar:** siga o `MODELO.md` da pasta do modelo (escreve o `material.json` e roda o `render.py`).
-5. **Conferir antes de entregar:** abra a folha de quadros (`*_folha.jpg`) que o render gera e confira:
-   sorriso inteiro em todos os quadros, nenhum canto de boca cortado, antes e depois na ordem certa,
-   nada esticado/deformado. Se algo estiver errado, corrija e gere de novo.
+4. **Montar:** siga o `MODELO.md` da pasta do modelo (escreve o `material.json` e roda o `render.py`). Leia os `avisos` do render.
+5. **Conferente automático (OBRIGATÓRIO, em TODO vídeo, antes de entregar):**
+   `python3 <skill>/lib/conferir.py <video_final.mp4> <material_ou_plano.json>`
+   Ele faz folhas com um quadro a cada 0,5 s do vídeo INTEIRO e acusa: take curto/travado, a mesma cena (momento) repetida,
+   arquivo repetido, P&B demais, vício de linguagem ("né", "tipo"), palavra repetida e final seco.
+   - **Corrija TODOS os `problemas`** e gere de novo, até voltar vazio.
+   - **Abra e olhe TODAS as folhas** (não só algumas) e leia a `fala_do_video_pronto` inteira. Confira também o que o
+     script não pega: sorriso inteiro em todos os quadros, nenhum canto de boca cortado, cada cena combinando com a fala,
+     cena de emoção nas falas de emoção, nada esticado/deformado, take feio (teto, borrado, tremido).
+   - Só entregue quando o conferente não acusar nada e você tiver olhado todas as folhas.
 6. **Entregar:** salve o vídeo em `/mnt/user-data/outputs/` e mande o .mp4 com uma frase. Ofereça uma vez: "quer outra versão com outra música?".
 
 Arquivos enviados pelo celular têm limite de 30 MB cada. Se o vídeo do usuário não subir, peça para mandar
