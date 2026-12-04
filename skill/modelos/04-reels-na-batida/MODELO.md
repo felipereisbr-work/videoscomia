@@ -3,38 +3,62 @@
 Fotos (e vídeos, se tiver) do antes e depois do mesmo paciente, cortando na batida da música.
 A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 s, conforme o ritmo da faixa.
 
-Estrutura:
-1. montagem do antes em 4 quadros
-2. bastidores em P&B
-3. antes em tela cheia
-4. **DROP: depois** (o vídeo rindo, se tiver)
-5. **cortina:** o antes em tela cheia e uma linha de luz passa revelando o depois, no mesmo enquadramento
-6. poses do depois (fotos)
-7. boca do antes em cima e do depois embaixo
-8. pisca-pisca
-9. mosaico final só com fotos do depois
+## REGRAS OBRIGATÓRIAS (padrões tirados das 7 referências do Felipe: Ana Cristina, Ana Paula, Ana Carolina, Jaquelina, Lethicia, Mix de atendimento, Rosana)
 
-## Regras (aprovadas pelo Felipe)
-- **Nunca o rosto inteiro do antes e do depois lado a lado.** Não fica bonito. A comparação é feita pela cortina de luz (mesmo enquadramento) e pelas bocas uma em cima da outra.
-- **Não repetir momento:** o vídeo do depois entra só no drop. As poses usam as fotos do depois (`depois_lado` e `depois_extra`).
-- **Montagem do começo:** só imagens com vida ou com um recorte bonito. **Nada de take parado** (a dentista em pé com a mão na boca da paciente) **nem rosto ampliado/cortado.**
-  - Use as fotos do antes, de frente e outra do antes.
-  - A boca do antes vai em close horizontal, que gira e ocupa o quadro em pé. Recorte com a malha a boca inteira com margem e salve como `antes_boca` e `depois_boca`, na mesma escala.
-  - No 4º quadro entra um bastidor em movimento: a câmera mostrando a foto, a sessão de fotos.
-- Bastidores em P&B: só takes com ação. Se tiver menos de 4, o script completa com o antes em P&B (não repete take).
+### Padrões das referências (todos)
+1. **Corte seco na batida, sempre.** Nada de fusão, flash, linha de luz ou efeito de transição. O ritmo vem do corte.
+2. **P&B = antes e bastidores. Cor = depois.** O antes aparece em P&B, e o depois, sempre em cor, mais quente e vivo.
+3. **Grade 2x2 montando quadro a quadro**, um quadrinho por batida, com um pulinho de entrada:
+   - antes (cima, esquerda) → depois (cima, direita) → depois de lado (baixo, esquerda) → boca em close (baixo, direita)
+   - o antes e o depois ficam em diagonal
+   - nas referências o depois aparece logo na grade, sem segredo
+4. **Boca em close girada em pé** ocupando o quadro: a boca horizontal vira vertical, inteira, com os dois cantos.
+5. **Cartão por cima da grade (picture-in-picture):** uma foto do depois, menor e no centro, aparece por cima da grade por 2 batidas.
+6. **Rajada de bastidores em P&B**, tela cheia, corte rápido (meia batida cada): câmera, consultório, procedimento, a dentista atendendo, a paciente no espelho.
+7. **Antes em tela cheia (P&B) → corte seco no DROP → depois em tela cheia (cor)**, segurando bem o depois, com zoom lento. Use o vídeo do depois rindo se tiver.
+8. **Alternância na mesma pose:** antes P&B → depois cor → antes P&B → depois cor, cada um 2 batidas, sempre com a **mesma pose** nos dois (de frente com de frente, 3/4 com 3/4).
+9. **Boca antes P&B → boca depois cor**, em tela cheia, uma depois da outra.
+10. **Final:** a grade piscando (um quadro aceso por vez) e a grade inteira apagando para o preto (~0,4 s). Nenhum texto, logo ou legenda.
+11. **Tamanho:** 7 a 17 s. Os takes de tela cheia ficam de 1,5 a 2 s (ou mais, no depois). Só a rajada é rápida.
+
+Outros padrões das referências, para variar quando o material permitir:
+- Começar direto num bastidor em P&B (câmera, procedimento) antes do primeiro rosto (Lethicia, Rosana).
+- Vídeo selfie do depois, rindo, em cor, fechando o vídeo (Rosana).
+- Foto em moldura de arco, com o resto da tela escuro (Mix de atendimento).
+- Título manuscrito sobre textura ("sorriso de...") no meio dos bastidores (Mix de atendimento).
+
+### Regras do Felipe
+- **Nunca antes e depois de rosto inteiro em tela dividida ao meio.** Lado a lado só nos quadrinhos da grade 2x2, como nas referências.
+- **Montagem sem take parado** (a dentista em pé com a mão na boca da paciente) **e sem rosto ampliado ou cortado.**
+- Não repetir momento: o vídeo do depois entra uma vez só (no drop). As outras aparições do depois são as fotos.
+- Sorriso sempre inteiro, nunca cortado.
 - Música da pasta "na batida", sem propaganda.
 - Rode o conferente e olhe todas as folhas.
+
+### Ordem que o script monta (≈ 33 batidas, o drop cai na batida 14)
+| batidas | parte |
+|---|---|
+| 0–8 | grade 2x2 montando (padrão 3), com a boca em pé (padrão 4) |
+| 8–10 | cartão do depois por cima da grade (5) |
+| 10–12 | rajada de bastidores P&B (6) |
+| 12–14 | antes em tela cheia P&B |
+| 14–18 | **DROP:** depois em cor (7) |
+| 18–26 | alternância antes P&B / depois cor na mesma pose (8) |
+| 26–28 | boca antes P&B → boca depois cor (9) |
+| 28–30 | grade piscando |
+| 30–fim | grade apagando (10) |
 
 ## Material
 | campo | o que é | precisa? |
 |---|---|---|
 | `antes_frente` | foto do antes, rosto de frente, sorrindo | **obrigatório** |
 | `depois_frente` | foto do depois, rosto de frente, sorrindo | **obrigatório** |
-| `antes_lado` / `depois_lado` | 3/4 ou de lado | opcional |
-| `antes_boca` / `depois_boca` | close só da boca | opcional (sem elas, a boca é recortada da foto de frente) |
-| `depois_extra` | lista de outras fotos do depois (risada, pose) | opcional |
+| `antes_lado` | outra foto do antes (de frente com outra expressão, ou 3/4) | opcional |
+| `depois_lado` | depois de 3/4 ou de lado | opcional |
+| `antes_boca` / `depois_boca` | close só da boca, **horizontal**, boca inteira com margem e as duas na mesma escala | recomendado. Se não vier, recorte da foto de frente com a malha (`ia.malha`, pontos 61/291/0/17, largura = 1,75 x a boca, proporção 16:9) |
+| `depois_extra` | outras fotos do depois. A **1ª deve ser de frente**, porque faz par com o antes 2 na alternância | opcional |
 | `depois_video` | `{"arquivo": ..., "inicio": s}` vídeo do depois sorrindo/rindo | opcional, deixa o drop bem melhor |
-| `bastidores` | lista `[{"arquivo": ..., "inicio": s}]`, até 4 vídeos da clínica/atendimento (viram P&B) | opcional |
+| `bastidores` | lista `[{"arquivo": ..., "inicio": s}]`, até 4 vídeos **com ação** (câmera, sessão de fotos, procedimento, consultório); viram P&B | opcional |
 | `musica` | caminho da música | **obrigatório** |
 
 **Foto horizontal:** as fotos de frente precisam ser verticais. Foto deitada o script gira sozinho.

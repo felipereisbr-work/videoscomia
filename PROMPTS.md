@@ -50,12 +50,27 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 
 ## Modelo 4 — Reels na Batida (✅ pronto)
 
-**O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Opcional: fotos de lado, close da boca, vídeo do depois rindo, vídeos de bastidor.
+**O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Fica bem melhor com: outra foto do antes, 2 ou 3 fotos do depois (uma de frente, uma de lado), vídeo do depois rindo e 2 a 4 vídeos curtos de bastidor com ação (câmera, sessão de fotos, procedimento).
+
+**Como sai:** grade 2x2 montando na batida, cartão do depois por cima, rajada de bastidores em P&B, drop no depois em cor, alternância antes P&B / depois cor na mesma pose, boca antes → depois e grade piscando no final. Só corte seco.
 
 ```
 VideoClínica IA — modelo 4 (Reels na Batida). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/04-reels-na-batida/MODELO.md:
+- corte seco na batida, sem flash nem transição
+- antes em P&B e depois em cor
+- grade 2x2 montando com a boca em close girada em pé
+- cartão do depois por cima da grade
+- rajada de bastidores em P&B
+- drop no depois
+- alternância antes/depois na mesma pose
+- boca antes → boca depois
+- grade piscando e apagando no final
+- nunca antes e depois de rosto inteiro em tela dividida
+- montagem sem take parado nem rosto ampliado
+- sorriso sempre inteiro
+- conferente no final
 ```
 
 ## Modelo 5 — Caras e Bocas (✅ pronto)

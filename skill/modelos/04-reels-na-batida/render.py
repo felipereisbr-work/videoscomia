@@ -64,40 +64,21 @@ B = lambda i: bt[j - N_ANTES + i]
 T0 = max(0.0, B(0) - 0.08); END = B(30) + 2 * (B(31) - B(30)) if j - N_ANTES + 31 < len(bt) else B(30) + 1.2
 beat = B(1) - B(0)
 
-# ---------------- peças
-cA_FR = cell(aF); cA_34 = cell(a34) if a34 else pb(cell(aF)).transpose(Image.FLIP_LEFT_RIGHT)
-if aB and aB[2]:                                     # boca horizontal num quadro vertical: gira pra ocupar o quadro todo
-    cA_M = em_pe(aB[0], 540, 960); avisos.append('antes_boca: foto horizontal girada para ocupar o quadro vertical')
-else:
-    cA_M = mboca(aB, aF, 540, 960, 0.75)
-cD_FR = cell(dF); cD_34 = cell(d34) if d34 else (cell(extras[0]) if extras else cD_FR)
+# ---------------- peças (padrões das referências do Felipe — ver MODELO.md)
+cA_FR = cell(aF); cD_FR = cell(dF)
+cA_2 = cell(a34) if a34 else pb(cA_FR).transpose(Image.FLIP_LEFT_RIGHT)          # segunda foto do antes
+fotos_dep = [x for x in [d34] + extras if x]
+cD_2 = cell(fotos_dep[0]) if fotos_dep else cD_FR.transpose(Image.FLIP_LEFT_RIGHT)
+def boca_cel(sb, sf, w, h):                       # boca horizontal girada em pé ocupando o quadro (boca inteira, com margem)
+    if sb and sb[2]: return em_pe(sb[0], w, h)
+    return mboca(sb, sf, w, h, 0.75)
+cA_M = boca_cel(aB, aF, 540, 960); fA_M = boca_cel(aB, aF, W, H); fD_M = boca_cel(dB, dF, W, H)
 
-bast = []
-for b in cfg.get('bastidores', [])[:4]:
-    bast.append(clipe(P(b['arquivo']), b.get('inicio', 0.5), int(6 * beat * FPS) + 30, size=(540, 960), gray=True))
-slow = clipe(P(cfg['bastidores'][0]['arquivo']), cfg['bastidores'][0].get('inicio', 0.5), int(2 * beat * FPS) + 20,
-             speed=0.35, size=(540, 960)) if cfg.get('bastidores') else None
-cel4 = slow if slow else pb(cA_M)                       # 4ª célula da montagem (só antes/bastidor: o depois é segredo até o drop)
-pbs = list(bast)
-for extra in [pb(cA_M), pb(cA_34), pb(cA_FR), pb(cA_FR.transpose(Image.FLIP_LEFT_RIGHT))]:   # menos de 4 bastidores: completa com o antes em P&B
-    if len(pbs) >= 4: break
-    pbs.append(extra)
-
+bastF = [clipe(P(b['arquivo']), b.get('inicio', 0.5), int(1.2 * beat * FPS) + 10, size=(W, H), gray=True)
+         for b in cfg.get('bastidores', [])[:4]]
 dv = cfg.get('depois_video')
 n_drop = int((B(18) - B(14)) * FPS) + 2
 drop = clipe(P(dv['arquivo']), dv.get('inicio', 0.5), n_drop, speed=0.5) if dv else None
-poses = []
-fotos_dep = [x for x in [d34] + extras if x]
-if fotos_dep:                                          # poses com as FOTOS do depois: o vídeo já foi usado no drop (não repetir o momento)
-    poses = [full(fotos_dep[k % len(fotos_dep)]) for k in range(2)]
-elif dv:
-    vi = info(P(dv['arquivo']))['dur']; s0 = dv.get('inicio', 0.5) + (B(18) - B(14)) * 0.5 + 0.3
-    for k in range(2):
-        ss = s0 + k * 1.2 if s0 + k * 1.2 < vi - 1 else max(0, vi - 1.5 - k)
-        poses.append(clipe(P(dv['arquivo']), ss, int(2 * beat * FPS) + 2, speed=0.5))
-else:
-    ps = [s for s in [d34] + extras + [dF] if s]
-    poses = [full(ps[k % len(ps)]) for k in range(2)]
 
 POS = [(0, 0), (540, 0), (0, 960), (540, 960)]
 def mosaic(cells):
@@ -105,54 +86,49 @@ def mosaic(cells):
     for k, im in enumerate(cells):
         if im is not None: c.paste(im, POS[k])
     return c
-pick = lambda x, f: x[min(f, len(x) - 1)] if isinstance(x, list) else x
+def pop(im, idade):                                # entra com um pulinho (escala 1.08 -> 1)
+    if idade >= 0.12: return im
+    z = 1.08 - 0.08 * (idade / 0.12); w_, h_ = im.size; im2 = im.resize((int(w_ * z), int(h_ * z)))
+    l, t = (im2.width - w_) // 2, (im2.height - h_) // 2; return im2.crop((l, t, l + w_, t + h_))
 
 segs = []
 def seg(a, b, fn): segs.append((a, b, fn))
-# 1) montagem do antes, uma célula por batida forte
-bu = [(0, [cA_FR]), (2, [cA_FR, cA_34]), (4, [cA_FR, cA_34, cA_M]), (6, [cA_FR, cA_34, cA_M, cel4])]
-for k, (a, cs) in enumerate(bu):
-    b = bu[k + 1][0] if k + 1 < len(bu) else 8
-    seg(B(a), B(b), lambda f, p, cs=cs, a=a: mosaic([pick(c, f + int((B(a) - B(6)) * FPS) if c is slow else f) for c in cs]))
-# 2) bastidores P&B entrando um por batida
-base4 = [cA_FR, cA_34, cA_M, cel4]
+# 1) grade 2x2 montando na batida: antes (cima esq.) -> depois (cima dir.) -> depois 2 (baixo esq.) -> boca do antes em pé (baixo dir.)
+GRADE = [cA_FR, cD_FR, cD_2, cA_M]; ENT = [0, 2, 4, 6]
 for k in range(4):
-    cs = [pbs[i % len(pbs)] if i <= k else base4[i] for i in range(4)]
-    seg(B(8 + k), B(9 + k) if k < 3 else B(12), lambda f, p, cs=cs: mosaic([pick(c, f + 10) for c in cs]))
-# 3) antes em tela cheia, zoom lento até o drop
-fA = full(aF); seg(B(12), B(14), lambda f, p: push(fA, p, 0.06))
-# 4) DROP: depois em tela cheia (vídeo em câmera lenta ou foto com zoom)
+    a_, b_ = B(ENT[k]), B(ENT[k + 1]) if k < 3 else B(8)
+    seg(a_, b_, lambda f, p, k=k, a_=a_: mosaic([pop(GRADE[i], (a_ - B(ENT[i])) + f / FPS) if i < k + 1 else None for i in range(4)]))
+# 2) cartão: foto do depois pequena por cima da grade (picture-in-picture)
+card_src = full(fotos_dep[-1] if fotos_dep else dF); CW_, CH_ = 500, 889
+card = card_src.resize((CW_, CH_))
+def cartao(f, p):
+    c = mosaic(GRADE); t_ = f / FPS; z = min(1.0, 0.85 + 0.15 * min(1, t_ / 0.15))
+    cw, ch = int(CW_ * z), int(CH_ * z); c.paste(card.resize((cw, ch)), ((W - cw) // 2, (H - ch) // 2)); return c
+seg(B(8), B(10), cartao)
+# 3) bastidores em P&B, tela cheia, corte rápido (meia batida cada)
+if bastF:
+    for k in range(4):
+        a_ = B(10) + k * (B(12) - B(10)) / 4; b_ = B(10) + (k + 1) * (B(12) - B(10)) / 4
+        seg(a_, b_, lambda f, p, k=k: bastF[k % len(bastF)][min(f, len(bastF[k % len(bastF)]) - 1)])
+else:
+    seg(B(10), B(12), lambda f, p: push(pb(full(aF)).transpose(Image.FLIP_LEFT_RIGHT), p, 0.04))
+# 4) antes em tela cheia, P&B, zoom lento até o drop
+fA = full(aF); fA_pb = pb(fA); seg(B(12), B(14), lambda f, p: push(fA_pb, p, 0.05))
+# 5) DROP: depois em cor (vídeo em câmera lenta ou foto com zoom)
 fD = full(dF)
-seg(B(14), B(18), (lambda f, p: push(drop[f], p, 0.03)) if drop else (lambda f, p: push(fD, p, 0.06)))
-# 5) cortina: o antes em tela cheia e uma linha de luz passa revelando o depois (mesmo enquadramento, olhos alinhados)
-#    NUNCA rosto inteiro do antes e do depois lado a lado (não fica bonito — regra do Felipe)
-fA2 = np.asarray(full(aF), np.float32); fD2 = np.asarray(full(dF), np.float32); XX = np.arange(W, dtype=np.float32)[None, :, None]
-def cortina(f, p):
-    w_ = min(1.0, max(0.0, (p - 0.3) / 0.4)); w_ = w_ * w_ * (3 - 2 * w_); xc = W * w_
-    z = 1 + 0.03 * p; A_ = np.asarray(push(Image.fromarray(fA2.astype(np.uint8)), p, 0.03), np.float32)
-    D_ = np.asarray(push(Image.fromarray(fD2.astype(np.uint8)), p, 0.03), np.float32)
-    m_ = (XX < xc).astype(np.float32); c = D_ * m_ + A_ * (1 - m_)
-    if 0 < w_ < 1: g = np.exp(-((XX - xc) / 24) ** 2); c = c * (1 - 0.8 * g) + np.array([255, 238, 205], np.float32) * 0.8 * g
-    return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8))
-seg(B(18), B(22), cortina)
-# 6) poses do depois, troca a cada 2 batidas
-seg(B(22), B(24), lambda f, p: pick(poses[0], f) if isinstance(poses[0], list) else push(poses[0], p, 0.04))
-seg(B(24), B(26), lambda f, p: pick(poses[1], f) if isinstance(poses[1], list) else push(poses[1], p, 0.04))
-# 7) boca: antes em cima, depois embaixo — boca inteira, com margem
-par = aB and dB                                    # fotos de boca só se tiver as duas (antes e depois na mesma escala)
-mA = mboca(aB if par else None, aF, 1080, 958, 1.0); mD = mboca(dB if par else None, dF, 1080, 958, 1.0)
-def mouth(f, p):
-    c = Image.new('RGB', (W, H), (255, 255, 255)); c.paste(push(mA, p, 0.03), (0, 0)); c.paste(push(mD, p, 0.03), (0, 962)); return c
-seg(B(26), B(28), mouth)
-# 8) pisca-pisca: uma célula acesa por meia batida
-full4 = [cA_FR, cD_FR, cA_34, cD_34]; order = [0, 1, 3, 2, 1, 0, 2, 3]
+seg(B(14), B(18), (lambda f, p: push(drop[min(f, len(drop) - 1)], p, 0.03)) if drop else (lambda f, p: push(fD, p, 0.06)))
+# 6) alternância na mesma pose: antes P&B -> depois cor (corte seco na batida)
+fA2 = full(a34) if a34 else fA.transpose(Image.FLIP_LEFT_RIGHT); fD2 = full(extras[0]) if extras else (full(fotos_dep[0]) if fotos_dep else fD)   # mesma pose do antes 2 (de frente)
+ALT = [pb(fA), fD, pb(fA2), fD2]
+for k in range(4): seg(B(18 + 2 * k), B(20 + 2 * k), lambda f, p, k=k: push(ALT[k], p, 0.04))
+# 7) boca: antes P&B -> depois cor, em pé na tela cheia (boca inteira)
+seg(B(26), B(27), lambda f, p: push(pb(fA_M), p, 0.03)); seg(B(27), B(28), lambda f, p: push(fD_M, p, 0.03))
+# 8) pisca-pisca na grade e 9) grade final apagando
+order = [0, 1, 3, 2, 1, 0, 2, 3]
 def flick(f, p):
-    k = min(int(p * len(order)), len(order) - 1); cs = [None] * 4; cs[order[k]] = full4[order[k]]; return mosaic(cs)
+    k = min(int(p * len(order)), len(order) - 1); cs = [None] * 4; cs[order[k]] = GRADE[order[k]]; return mosaic(cs)
 seg(B(28), B(30), flick)
-# 9) mosaico final + fade
-dep4 = [cD_FR] + [cell(x) for x in fotos_dep][:3]          # mosaico final só com o depois (sem rosto do antes ao lado do depois)
-while len(dep4) < 4: dep4.append(dep4[len(dep4) % max(1, len(dep4))].transpose(Image.FLIP_LEFT_RIGHT))
-seg(B(30), END, lambda f, p: Image.blend(mosaic(dep4), Image.new('RGB', (W, H)), max(0, (p - 0.55) / 0.45)))
+seg(B(30), END, lambda f, p: Image.blend(mosaic(GRADE), Image.new('RGB', (W, H)), max(0, (p - 0.55) / 0.45)))
 
 dur = END - T0
 enc = encoder(OUT, cfg['musica'], T0, dur)
