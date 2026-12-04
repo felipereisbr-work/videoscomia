@@ -15,7 +15,8 @@ plano.json:
     {"tipo": "cena", "arquivo": "risada.mov", "inicio": 3.0, "batidas": 4, "lenta": true, "som": 0.5},   câmera lenta; som ambiente baixinho
     {"tipo": "boca", "arquivo": "depois.jpg", "batidas": 4},       zoom lento no sorriso (boca inteira)
     {"tipo": "foto", "arquivo": "depois2.jpg", "batidas": 4},
-    {"tipo": "dividido", "antes": "antes.jpg", "depois": "depois.jpg", "batidas": 4},
+    {"tipo": "virada", "antes": "antes.jpg", "depois": "depois.jpg", "batidas": 5},   antes em tela cheia -> cortina de luz revela o depois (use no lugar do dividido)
+    {"tipo": "dividido", "antes": "antes.jpg", "depois": "depois.jpg", "batidas": 4},  (evite: rosto inteiro lado a lado não fica bonito)
     {"tipo": "flash"},                                                flash branco no próximo corte
     {"tipo": "fim", "texto": "HIGH CLINIC", "batidas": 4}            fade para o logo/nome da clínica (ou "logo": "logo.png")
   ],
@@ -51,6 +52,9 @@ for lst in TR.values():
     for w in lst:
         for a, b in (cfg.get('correcoes') or {}).items():
             if norm(w['w']) == norm(a): w['w'] = b
+for arq_, t_ in cfg.get('tirar_legenda', []):          # palavra errada/gaguejo só na legenda: [arquivo, tempo da palavra]
+    for w in TR.get(arq_, []):
+        if abs(w['t0'] - t_) < 0.08: w['w'] = ''
 
 m = batidas(cfg['musica']); bt = m['batidas']; BEAT = float(np.median(np.diff(bt))) if len(bt) > 2 else 0.6
 T0 = bt[0] if bt else 0.0
@@ -66,12 +70,20 @@ for k, c in enumerate(CENAS):
             for w in TR.get(c['arquivo'], []):
                 if s - 0.05 <= w['t0'] < e: grp.append((t + acc + max(w['t0'], s) - s, t + acc + min(w['t1'], e) - s, w['w']))
             # frases de até 4 palavras
-            for i in range(0, len(grp), 4):
-                g = grp[i:i + 4]; CAPS.append([g[0][0], g[-1][1] + 0.2, ' '.join(x[2] for x in g)])
+            g = []
+            for x in grp:                                   # blocos de até 3 palavras; pontuação fecha o bloco (como as referências)
+                if not x[2].strip(): continue
+                g.append(x)
+                if len(g) >= 3 or x[2].rstrip()[-1:] in '.,!?':
+                    CAPS.append([g[0][0], g[-1][1] + 0.2, ' '.join(y[2] for y in g)]); g = []
+            if g: CAPS.append([g[0][0], g[-1][1] + 0.2, ' '.join(y[2] for y in g)])
             acc += e - s
         SEG.append(dict(c, k=k, de=t, ate=t + D, fala=L)); t += D
+    elif tp == 'rajada':                                   # sequência rápida de takes/fotos (~0,4 s cada, no ritmo da música)
+        if 'passo' not in c: c['passo'] = max(0.25, round(0.4 / BEAT * 4) / 4)
+        D = len(c['arquivos']) * c['passo'] * BEAT; SEG.append(dict(c, k=k, de=t, ate=t + D)); t += D
     else:
-        D = c.get('batidas', 2) * BEAT; SEG.append(dict(c, k=k, de=t, ate=t + D)); t += D
+        D = c.get('batidas', 3) * BEAT; SEG.append(dict(c, k=k, de=t, ate=t + D)); t += D
 DUR = t
 for i in range(len(CAPS) - 1): CAPS[i][1] = min(CAPS[i][1], CAPS[i + 1][0])
 LUZ = [s['de'] for s in SEG if s['k'] in set(cfg.get('luz', []))]
@@ -93,9 +105,14 @@ class Leitura:
         if s.last is None: s.last = np.zeros((H, W, 3), np.uint8)
         return s.last.astype(np.float32)
 RD = {}
-def vid(path, t, speed=1.0):
-    k = (path, speed)
-    if k not in RD: RD[k] = Leitura(Pth(path), speed)
+def vid(path, t, speed=1.0, canal=0):
+    k = (path, speed, canal)                       # canal: um segundo leitor do mesmo arquivo (fusão sem ficar pulando)
+    if k not in RD:
+        while len(RD) >= 3:                        # no máximo 3 vídeos abertos (vídeo 4K pesa: evita estourar a memória)
+            k0 = next(iter(RD)); r0 = RD.pop(k0)
+            if r0.p: r0.p.kill()
+        RD[k] = Leitura(Pth(path), speed)
+    else: RD[k] = RD.pop(k)                        # o mais usado vai pro fim da fila
     return RD[k].get(t / speed if speed != 1 else t)
 IMG = {}
 def foto_cheia(p):
@@ -121,7 +138,7 @@ def leak(f, u):
     a = np.sin(np.pi * u) ** 1.5; yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32); cx = -200 + 1500 * u; cy = 500 + 500 * u
     g = np.exp(-(((xx - cx) / 520) ** 2 + ((yy - cy) / 900) ** 2))
     L = cv2.resize(g, (W, H))[..., None] * np.array([255, 140, 60], np.float32); return 255 - (255 - f) * (1 - np.clip(L * a / 255 * 0.8, 0, 1))
-FCAP = fonte('Inter', 56, 700); FEND = fonte('PlayfairDisplay', 84, 600)
+FCAP = fonte('Inter', 50, 700); FEND = fonte('PlayfairDisplay', 84, 600)
 SPLIT = {}
 FACE = {}
 def rosto_de(path):
@@ -129,15 +146,36 @@ def rosto_de(path):
         r = rosto(clipe(Pth(path), 0.5, 1)[0]); FACE[path] = r
     return FACE[path]
 
-def frame(t):
-    s = next((x for x in SEG if x['de'] <= t < x['ate']), SEG[-1]); lt = t - s['de']; u = clip01(lt / max(0.1, s['ate'] - s['de'])); tp = s['tipo']
-    if tp == 'fala':
-        acc = 0.0; st = s['pedacos'][-1][1] + (lt - s['fala'])
-        for a, b in s['pedacos']:
-            if lt < acc + (b - a): st = a + lt - acc; break
-            acc += b - a
-        f = vid(s['arquivo'], st); r = rosto_de(s['arquivo'])
-        if r: x, y, w, h = r['box']; f = zoom(f, 1.15 + 0.03 * u, x + w / 2, y + h * 0.8)
+XF = cfg.get('fusao', 0.0)                          # corte seco como as referências; > 0 = fusão suave (s)
+def fala_quadro(s, lt):
+    acc = 0.0; st = s['pedacos'][-1][1] + (lt - s['fala']); prev = None
+    for i_, (a, b) in enumerate(s['pedacos']):
+        if lt < acc + (b - a):
+            st = a + lt - acc
+            if i_ > 0 and lt - acc < 0.25: prev = (s['pedacos'][i_ - 1][1] + lt - acc, (lt - acc) / 0.25)   # pulo dentro da fala: fusão curtinha
+            break
+        acc += b - a
+    f = vid(s['arquivo'], st)
+    if prev: f = vid(s['arquivo'], prev[0], canal=1) * (1 - eio(prev[1])) + f * eio(prev[1])
+    return f
+def cena_quadro(s, t):
+    lt = t - s['de']; u = clip01(lt / max(0.1, s['ate'] - s['de'])); tp = s['tipo']
+    if tp == 'fala' and s.get('sobre') and lt >= s.get('sobre_a_partir', 0):                    # a voz continua por cima de outra imagem (foto do antes, bastidor...)
+        sb = s['sobre']
+        if os.path.splitext(sb)[1].lower() in ('.mov', '.mp4', '.m4v'): f = zoom(vid(sb, s.get('sobre_inicio', 0) + lt), 1.0 + 0.04 * u)
+        else: f = zoom(foto_cheia(sb), 1.0 + 0.06 * u, 540, 900)
+        if s.get('pb'): f = pb(f)
+    elif tp == 'fala':
+        f = fala_quadro(s, lt); r = rosto_de(s['arquivo']); z0 = s.get('zoom', cfg.get('zoom_fala', 1.0))
+        if r and z0 > 1.0: x, y, w, h = r['box']; f = zoom(f, z0 + 0.03 * u, x + w / 2, y + h * 0.8)
+        else: f = zoom(f, 1.0 + 0.03 * u)
+        if s.get('pb') and not s.get('sobre'): f = pb(f)          # com "sobre", só a imagem de cima fica P&B
+    elif tp == 'rajada':
+        ps = s['passo'] * BEAT; j = min(len(s['arquivos']) - 1, int(lt / ps)); it = s['arquivos'][j]
+        it = it if isinstance(it, dict) else {'arquivo': it}; lj = lt - j * ps
+        if os.path.splitext(it['arquivo'])[1].lower() in ('.mov', '.mp4', '.m4v'): f = vid(it['arquivo'], it.get('inicio', 0) + lj)
+        else: f = zoom(foto_cheia(it['arquivo']), 1.0 + 0.03 * lj, 540, 900)
+        if s.get('pb') or it.get('pb'): f = pb(f)
     elif tp == 'cena':
         sp = 0.5 if s.get('lenta') else 1.0
         f = zoom(vid(s['arquivo'], s.get('inicio', 0) + lt * sp, sp), 1.0 + 0.05 * u)
@@ -149,13 +187,30 @@ def frame(t):
         if key not in SPLIT: SPLIT[key] = (lado(s['antes']), lado(s['depois']))
         a_, d_ = SPLIT[key]; al = eio(clip01(lt / 0.35)); f = np.zeros((H, W, 3), np.float32) + 10
         f[:, :540] = a_ * al + f[:, :540] * (1 - al); f[:, 540:] = d_ * al + f[:, 540:] * (1 - al); f[:, 538:542] = np.array([226, 190, 120], np.float32) * al
+    elif tp == 'virada':                                 # antes em tela cheia (P&B) -> uma cortina de luz revela o depois em cor
+        a_ = pb(foto_cheia(s['antes'])); d_ = foto_cheia(s['depois']); D_ = s['ate'] - s['de']; m0 = D_ * 0.42
+        w_ = eio(clip01((lt - m0) / 0.55)); xc = int(W * w_)
+        f = zoom(a_, 1.0 + 0.04 * clip01(lt / max(0.1, m0)), 540, 900).copy()
+        if xc > 0:
+            d2 = zoom(d_, 1.06 - 0.06 * clip01((lt - m0) / max(0.1, D_ - m0)), 540, 900); f[:, :xc] = d2[:, :xc]
+            if 0 < w_ < 1:
+                xx = np.arange(W, dtype=np.float32); g = np.exp(-((xx - xc) / 26) ** 2)[None, :, None]
+                f = f * (1 - 0.8 * g) + np.array([255, 236, 200], np.float32) * 0.8 * g
     elif tp == 'fim':
         f = np.zeros((H, W, 3), np.float32) + 8
         if s.get('logo'):
             im = foto(Pth(s['logo'])); im.thumbnail((640, 640)); L = Image.new('RGB', (W, H), (8, 8, 8)); L.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
             f = np.asarray(L, np.float32) * eio(clip01(lt / 0.8)) + f * (1 - eio(clip01(lt / 0.8)))
         else: f = textos(f, [(s.get('texto', ''), W / 2, H / 2, FEND, (240, 232, 215), eio(clip01(lt / 0.8)), 'mm')])
-    if tp != 'fim': f = quente(f)
+    return f
+
+def frame(t):
+    i = next((k for k, x in enumerate(SEG) if x['de'] <= t < x['ate']), len(SEG) - 1); s = SEG[i]; lt = t - s['de']; tp = s['tipo']
+    f = cena_quadro(s, t)
+    if XF > 0 and i > 0 and lt < XF and not any(abs(fl - s['de']) < 0.01 for fl in FLASH):
+        a = eio(lt / XF); f = cena_quadro(SEG[i - 1], t) * (1 - a) + f * a           # a cena anterior continua e se dissolve na próxima
+    pb_agora = s.get('pb') and not (tp == 'fala' and s.get('sobre') and lt < s.get('sobre_a_partir', 0))
+    if tp != 'fim' and not pb_agora: f = quente(f)
     for l0 in LUZ: f = leak(f, (t - l0 + 0.2) / 1.1)
     for fl in FLASH:
         v = (t - fl + 0.08) / 0.5
@@ -163,9 +218,9 @@ def frame(t):
     for a, b, txt in CAPS:
         if a <= t < b:
             L = Image.new('RGBA', (W, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-            d.text((W / 2, 100), txt, font=FCAP, fill=(0, 0, 0, 210), anchor='mm'); L = L.filter(ImageFilter.GaussianBlur(7))
-            d = ImageDraw.Draw(L); d.text((W / 2, 96), txt, font=FCAP, fill=(255, 255, 255, 255), anchor='mm')
-            Lr = np.asarray(L, np.float32); al = Lr[..., 3:4] / 255; y = 1190; f[y:y + 200] = f[y:y + 200] * (1 - al) + Lr[..., :3] * al; break
+            d.text((W / 2, 100), txt, font=FCAP, fill=(0, 0, 0, 170), anchor='mm', stroke_width=3, stroke_fill=(0, 0, 0, 170)); L = L.filter(ImageFilter.GaussianBlur(4))
+            d = ImageDraw.Draw(L); d.text((W / 2, 98), txt, font=FCAP, fill=(255, 255, 255, 255), anchor='mm', stroke_width=1, stroke_fill=(40, 40, 40, 200))
+            Lr = np.asarray(L, np.float32); al = Lr[..., 3:4] / 255; y = cfg.get('legenda_y', 1545) - 100; f[y:y + 200] = f[y:y + 200] * (1 - al) + Lr[..., :3] * al; break
     return f * clip01(t / 0.12) * (1 - 0.9 * clip01((t - (DUR - 0.7)) / 0.7))
 
 def audio(path):

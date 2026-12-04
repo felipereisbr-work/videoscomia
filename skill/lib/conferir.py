@@ -99,6 +99,8 @@ try:
         if na == nb and len(na) > 2: problemas.append({'tipo': 'repeticao', 'em': round(a['t0'], 1), 'msg': f'palavra repetida "{na} {nb}" em {a["t0"]:.1f}s'})
     for w in ws:
         if w['w'].lower().strip('.,!?"') in vicios: problemas.append({'tipo': 'vicio', 'em': round(w['t0'], 1), 'msg': f'"{w["w"]}" em {w["t0"]:.1f}s — tire'})
+    if any(k in fala.lower() for k in ('artlist', 'licensing', 'epidemic', 'envato', 'audiojungle')):
+        problemas.append({'tipo': 'musica_com_propaganda', 'msg': 'a música tem marca d\'água falada (propaganda/locução) — troque a faixa e avise qual é'})
     if ws and dur - ws[-1]['t1'] < 0.6: problemas.append({'tipo': 'final_seco', 'msg': f'a última palavra termina a {dur - ws[-1]["t1"]:.1f}s do fim — deixe o final respirar (~0,8 s)'})
 except Exception as e:
     fala = f'(sem transcrição: {e})'
