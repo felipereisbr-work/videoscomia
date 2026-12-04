@@ -63,6 +63,10 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
    palavra repetida, falso começo, frase errada ou que não termina. O corte é sempre no silêncio entre as palavras,
    nunca no meio de uma, e o final respira (~0,8 s). Use `lib/limpar_fala.py` (passo 4) e confira no conferente (passo 6).
    A legenda também sai correta: corrija as palavras que a transcrição errou.
+10. **Final devagar no maior sorriso (regra do Felipe):** o vídeo termina na foto AMPLIADA da pessoa com o maior sorrisão que tiver, em tela cheia, com o rosto e o sorriso inteiros, zoom bem lento e imagem e música saindo devagar (~3 s). Nunca final seco.
+    - Já está no modelo 4, onde o script escolhe a foto sozinho.
+    - Entra em cada modelo quando ele for refeito com material real.
+    - Modelos 1 e 2 terminam no card do perfil, que é regra deles.
 
 ## Passo a passo (todo modelo)
 
