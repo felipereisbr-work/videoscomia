@@ -79,3 +79,9 @@ Fotos e vídeos de pacientes: nunca colocar nome de paciente na tela.
 
 
 **Checklist — estilos:** padrão `"estilo": "pilulas"` (etiquetas brancas com check preto, entrando item por item no tempo da fala, do lado esquerdo do peito; `titulo` opcional pequeno em cima). Outros: `"3d"` (cartão de vidro) e `"simples"` (cartão branco antigo). Posição: `"x"`, `"y"`.
+
+
+## Estilos de legenda (`legenda_estilo`)
+- `forte` (padrão dos efeitos 6–18): caixa alta, palavra por palavra.
+- `discreta` (padrão do modelo 1): pequena, frase normal.
+- `editorial` (padrão do modelo 2): palavra-chave grande serifada + linhas finas, cada palavra saindo do desfoque. Opcional: `manchete`. As regras completas estão em `modelos/02-reels-historia-2/MODELO.md`.

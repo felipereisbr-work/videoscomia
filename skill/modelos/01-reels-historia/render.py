@@ -122,8 +122,8 @@ src_fx = open(FX).read(); src_fx = src_fx[src_fx.index('# ----------------------
 G = dict(globals()); G.update(cfg=cfg, PAL=PAL, EF=EF, VID=NAR, T_IN=0.0, T_OUT=DUR, DUR=DUR, avisos=avisos, Pth=Pth, norm=norm,
                              GOLD=(226, 190, 120), CREAM=(244, 236, 220), WHITE=(255, 255, 255), DEST={norm(d) for d in cfg.get('destaques', [])})
 exec(compile(src_fx, FX, 'exec'), G)
-legenda, aplica, frame_antes_mascara, mascara_estavel, REC, colar, textos_rgba = (G[k] for k in
-    ('legenda', 'aplica', 'frame_antes_mascara', 'mascara_estavel', 'REC', 'colar', 'textos_rgba'))
+legenda, manchete, aplica, frame_antes_mascara, mascara_estavel, REC, colar, textos_rgba = (G[k] for k in
+    ('legenda', 'manchete', 'aplica', 'frame_antes_mascara', 'mascara_estavel', 'REC', 'colar', 'textos_rgba'))
 GOLD = (226, 190, 120)
 
 # ------------------------------------------------------------------ leitura dos vídeos (por tempo, sem carregar tudo)
@@ -223,6 +223,9 @@ if PR:                                                # só o CABEÇALHO do perf
     if '--card' in sys.argv:                          # confere o card antes de gerar
         out_ = os.path.splitext(OUT)[0] + '_card.png'; PCARD.save(out_); print(json.dumps({'card': out_})); sys.exit()
 FHW = fonte('LaBelleAurore', 72); FRC = fonte('Anton', 110)
+ED_ON = cfg.get('legenda_estilo') == 'editorial'
+if ED_ON and PR:                                      # legenda editorial: no fim, uma linha só (formato B) logo acima do card do perfil
+    G['LEG_ZONAS'] = [{'t0': PRT - 0.2, 't1': DUR + 1, 'so_b': True, 'y': PR.get('y', 1340) - (PCARD.height - 60) / 2 - 62}]
 CORTES = sorted({round(v['de'], 2) for v in VIS} | set(LUZ) | ({PRT} if PR else set()))
 
 def visual_em(t):
@@ -240,9 +243,10 @@ def frame(t):
         f = vid(p, max(0, 2.0 - (u * n - k) * 2.0)) if eh_video(Pth(p)) else foto_cheia(p)
         f = f * 0.85 + np.array([10, 18, 30], np.float32) * 0.15
         yy = (np.arange(H) * 7 + int(t * 900)) % 23 < 2; f[yy] = f[yy] * 0.6 + 255 * 0.4
-        f = textos(f, [('recap', W / 2 + 60, 1250, FRC, (255, 255, 255), 1, 'mm')])
+        YRC = 700 if ED_ON else 1250                    # legenda editorial fica no meio: o recap sobe
+        f = textos(f, [('recap', W / 2 + 60, YRC, FRC, (255, 255, 255), 1, 'mm')])
         for dx in (0, 52):                                   # ícone de rebobinar (dois triângulos)
-            x0 = int(W / 2 - 200 + dx); cv2.fillPoly(f, [np.array([[x0, 1250], [x0 + 52, 1212], [x0 + 52, 1288]], np.int32)], (255, 255, 255), cv2.LINE_AA)
+            x0 = int(W / 2 - 200 + dx); cv2.fillPoly(f, [np.array([[x0, YRC], [x0 + 52, YRC - 38], [x0 + 52, YRC + 38]], np.int32)], (255, 255, 255), cv2.LINE_AA)
     else:
         v = visual_em(t)
         if v is None: f = narrador(t)
@@ -268,7 +272,7 @@ def frame(t):
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     for e in ESC:
         if e['de'] <= t < e['ate']:
-            s = e['texto']; n_ = max(1, int(len(s) * clip01((t - e['de']) / max(0.3, len(s) / 16)))); y = 1180 + 92 * e.get('linha', 0)
+            s = e['texto']; n_ = max(1, int(len(s) * clip01((t - e['de']) / max(0.3, len(s) / 16)))); y = e.get('y', 1040 if ED_ON else 1180) + 92 * e.get('linha', 0)
             d.text((92, y + 3), s[:n_], font=FHW, fill=(0, 0, 0, 120), anchor='ls'); d.text((90, y), s[:n_], font=FHW, fill=(255, 255, 255, 255), anchor='ls')
     if PR and t >= PRT:
         u = clip01((t - PRT) / 0.4); sc = 0.25 + 0.75 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2)
@@ -276,7 +280,7 @@ def frame(t):
         if u < 1: c.putalpha(c.split()[3].point(lambda v_: int(v_ * min(1, u * 2.5))))
         L.alpha_composite(c, (int(W / 2 - c.width / 2), int(PR.get('y', 1340) - c.height / 2)))
     f = textos_rgba(f, L)
-    f = legenda(f, t)                                   # a legenda continua embaixo do card, como na referência
+    f = legenda(f, t); f = manchete(f, t)               # a legenda continua junto do card, como na referência
     return f * clip01(t / 0.12) * clip01((DUR - t) / 0.5)
 
 # ------------------------------------------------------------------ áudio: narração + fala do paciente (mesmo volume) + música baixinha opcional
@@ -301,6 +305,11 @@ def audio(path):
     out = out[:int(DUR * SR)]; out[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))
     open(path, 'wb').write(np.clip(out, -1, 1).astype(np.float32).tobytes()); return SR
 
+if '--quadros' in sys.argv:                            # confere alguns quadros (tempos do vídeo final) antes de gerar tudo
+    ts = [float(x) for x in sys.argv[sys.argv.index('--quadros') + 1].split(',')]; outs = []
+    for t_ in ts:
+        fn = os.path.splitext(OUT)[0] + f'_q{t_:05.1f}.jpg'; Image.fromarray(np.clip(frame(t_), 0, 255).astype(np.uint8)).save(fn, quality=88); outs.append(fn)
+    print(json.dumps({'quadros': outs})); sys.exit()
 wav = os.path.splitext(OUT)[0] + '_audio.f32'; SR = audio(wav)
 enc = subprocess.Popen([FF, '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                         '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', wav, '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-14:TP=-1',

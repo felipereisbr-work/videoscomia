@@ -56,10 +56,176 @@ def blocos(pal):
     if cur: out.append(cur)
     return out
 BL = [b for b in blocos(PAL) if b[-1]['t1'] > T_IN and b[0]['t0'] < T_OUT]
+
+# ------------------------------------------------------------------ legenda EDITORIAL (legenda_estilo: "editorial")
+# Palavra-chave grande em serifada creme (DM Serif Display) + linhas finas em Inter Bold branca (formato A),
+# ou uma linha só centralizada (formato B). Cada palavra aparece quando é falada, saindo do desfoque.
+ED_STOP = set('a o e é as os um uma uns umas de do da dos das no na nos nas em ao aos à às pra pro pras pros para por pelo pela '
+              'que se com sem mas ou nem já só tão muito mais menos bem eu tu ele ela nós eles elas me te lhe nos vos meu minha seu sua '
+              'teu tua isso isto esse essa este esta aquele aquela aqui ali lá então quando como onde porque pois foi era é ser ter tem '
+              'estou está estava vai vou você vocês gente também ainda até sempre nunca agora assim tipo né'.split())
+ED_LIGA = set('a o e as os um uma de do da dos das no na nos nas em ao à pra para por pelo pela que se com sem mas ou meu minha seu sua '
+              'eu ela ele me te nos o'.split())                          # palavras que não podem ficar sozinhas no fim do bloco
+ED_FORTE = set('sorriso sorrisos autoridade autoestima naturalidade transformação resultado resultados confiança elegante forte madura '
+               'identidade essência famosa imagem espelho futuro amei incrível perfeito perfeita lindo linda harmonia harmônica proporção '
+               'detalhes precisão evoluir refinar elevar profissional diferente sutil versão objetivo modelo estilo design moda '
+               'personalidade segurança emoção felicidade feliz natural beleza'.split())
+ED_W, ED_SAFE = 845, (70, 950)
+ED_NOMES = {norm(n) for n in cfg.get('nomes_proprios', [])}   # nomes que ficam com letra maiúscula
+ED_CREAM = (250, 243, 236)
+def _ed_fontes():
+    return fonte('DMSerifDisplay-Regular', 158), fonte('Inter', 57, 700), fonte('Inter', 62, 700)
+def _ed_limpa(w, ini):
+    s = w['w'].strip().strip('.,!?;:…"“”\'()')
+    if not s: return ''
+    tem_maiuscula_dentro = any(c.isupper() for c in s[1:])                         # WhatsApp, iPhone: nome próprio, mantém
+    if s.isupper() and len(s) > 1 and not s.isdigit(): s = s.lower()
+    elif not tem_maiuscula_dentro and norm(s) not in ED_NOMES: s = s.lower()
+    if ini: s = s[0].upper() + s[1:]
+    return s
+def _ed_nota(s):
+    n = norm(s);
+    if not n or n in ED_STOP: return 0
+    v = max(0, len(n) - 3) + (4 if n in ED_FORTE else 0) + (5 if any(c.isdigit() for c in s) else 0)
+    return v
+def _ed_trk(ft, s, trk):                                                            # largura com espaçamento entre letras
+    return sum(ft.getlength(c) for c in s) + trk * ft.size * max(0, len(s) - 1) if s else 0
+def _ed_linha(ft, ws, trk=-0.01):
+    esp = ft.getlength(' '); return sum(_ed_trk(ft, s, trk) for s in ws) + esp * max(0, len(ws) - 1)
+def ed_blocos(pal):
+    """quebra a fala em blocos: até 6 palavras / 2,4 s; termina em ponto, pausa > 0,35 s ou vírgula depois de 3 palavras."""
+    ws = [w for w in pal if w['w'].strip(' .,!?…') and w['t1'] > T_IN and w['t0'] < T_OUT]
+    out, cur = [], []
+    for k, w in enumerate(ws):
+        if cur:
+            fim = cur[-1]['w'].rstrip()[-1:] in '.!?…' or w['t0'] - cur[-1]['t1'] > 0.35 or len(cur) >= 6 or w['t1'] - cur[0]['t0'] > 2.4 \
+                  or (cur[-1]['w'].rstrip()[-1:] == ',' and len(cur) >= 3)
+            if fim: out.append(cur); cur = []
+        cur.append(w)
+    if cur: out.append(cur)
+    for k in range(len(out) - 1):                                                 # sem palavra órfã: ligação passa pro bloco seguinte
+        while len(out[k]) > 1 and norm(out[k][-1]['w']) in ED_LIGA and out[k][-1]['w'].rstrip()[-1:] not in '.!?,' \
+                and out[k + 1][0]['t0'] - out[k][-1]['t1'] < 0.5 and len(out[k + 1]) < 6:
+            out[k + 1].insert(0, out[k].pop())
+    j = 0
+    while j < len(out):                                                           # bloco de 1 palavra junta com o vizinho mais perto
+        if len(out[j]) == 1 and len(out) > 1:
+            ga = out[j][0]['t0'] - out[j - 1][-1]['t1'] if j > 0 else 9
+            gb = out[j + 1][0]['t0'] - out[j][0]['t1'] if j + 1 < len(out) else 9
+            if j > 0 and ga <= gb and len(out[j - 1]) < 7 and ga < 0.8: out[j - 1] += out.pop(j); continue
+            if j + 1 < len(out) and gb < 0.8 and len(out[j + 1]) < 7: out[j + 1] = out.pop(j) + out[j]; continue
+        j += 1
+    return out
+def ed_layout():
+    FB, FS, F1 = _ed_fontes(); res = []; seguidos = 0
+    zonas = globals().get('LEG_ZONAS', [])
+    inicios = {id(w) for w in PAL_INI.values()}
+    def zona(t): return next((z for z in zonas if z['t0'] <= t < z['t1']), None)
+    fila = ed_blocos(PAL)
+    while fila:
+        bl = fila.pop(0); z = zona(bl[0]['t0'])
+        txt = [_ed_limpa(w, id(w) in inicios) for w in bl]
+        pares = [(w, s) for w, s in zip(bl, txt) if s]
+        if not pares: continue
+        bl, txt = [p[0] for p in pares], [p[1] for p in pares]
+        notas = [_ed_nota(s) for s in txt]; k = int(np.argmax(notas))
+        pode_a = (not (z and z.get('so_b'))) and seguidos < 3 and notas[k] >= 7 and len(norm(txt[k])) <= 13 and k <= 3 and len(txt) - k - 1 <= 4
+        if pode_a:
+            seguidos += 1
+            big = txt[k].lower() if k or id(bl[0]) not in inicios else txt[k].lower()
+            fb = FB
+            while _ed_trk(fb, big, -0.03) > ED_W and fb.size > 90: fb = fonte('DMSerifDisplay-Regular', fb.size - 6)
+            antes, depois = txt[:k], txt[k + 1:]
+            if antes and id(bl[0]) in inicios: antes[0] = antes[0][0].upper() + antes[0][1:]
+            res.append({'tipo': 'A', 'pal': bl, 'k': k, 'antes': antes, 'big': big, 'depois': depois, 'fb': fb, 'z': z})
+        else:
+            seguidos = 0
+            if len(txt) > 5 or _ed_linha(F1, txt) > ED_W:                         # não diminui a letra: divide o bloco
+                m = len(bl) // 2; fila.insert(0, bl[m:]); fila.insert(0, bl[:m]); continue
+            res.append({'tipo': 'B', 'pal': bl, 'txt': txt, 'z': z})
+    for i, b in enumerate(res):                                                   # quanto tempo cada bloco fica na tela
+        fim = b['pal'][-1]['t1']; nx = res[i + 1]['pal'][0]['t0'] - 0.03 if i + 1 < len(res) else fim + 0.6
+        b['t0'] = b['pal'][0]['t0'] - 0.03; b['t1'] = nx if nx - fim < 0.7 else fim + 0.35
+    return res
+ED = None; _ED_CACHE = {}
+def _ed_palavra_img(s, ft, cor, trk, stroke=0):
+    k = (s, ft.path if hasattr(ft, 'path') else id(ft), ft.size, cor, stroke)
+    if k in _ED_CACHE: return _ED_CACHE[k]
+    w = int(_ed_trk(ft, s, trk)) + 40; h = int(ft.size * 1.45) + 40
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = 20
+    for c in s:
+        d.text((x, 20 + ft.size * 1.05), c, font=ft, fill=cor + (255,), anchor='ls', stroke_width=stroke, stroke_fill=cor + (255,))
+        x += ft.getlength(c) + trk * ft.size
+    _ED_CACHE[k] = im; return im
+def legenda_editorial(f, t, y=None):
+    global ED
+    if ED is None: ED = ed_layout()
+    b = next((b for b in ED if b['t0'] <= t < b['t1'] + 0.12), None)
+    if not b: return f
+    FB, FS, F1 = _ed_fontes(); z = b['z']; yc = (z or {}).get('y') or y or cfg.get('legenda_y', 1190)
+    itens = []                                                                     # (img, x, y_topo, palavra)
+    if b['tipo'] == 'A':
+        fb = b['fb']; big_w = _ed_trk(fb, b['big'], -0.03)
+        la = _ed_linha(FS, b['antes']); ld = _ed_linha(FS, b['depois'])
+        x0 = 0; x1 = big_w; xa = 0; xd = big_w - ld                                # linha de cima alinhada à esquerda, de baixo à direita
+        L_ = min(xa, xd, 0); R_ = max(xa + la, x1, xd + ld); off = W / 2 - (L_ + R_) / 2
+        off = min(max(off, ED_SAFE[0] - L_), ED_SAFE[1] - R_)
+        hs, hb = FS.size * 1.15, fb.size * 1.0
+        alt = (hs if b['antes'] else 0) + hb + (hs if b['depois'] else 0); ytop = yc - alt / 2
+        y_ = ytop; x = off + xa; idx = 0
+        for s in b['antes']:
+            itens.append((_ed_palavra_img(s, FS, (255, 255, 255), -0.01), x, y_ - 20, b['pal'][idx])); x += _ed_trk(FS, s, -0.01) + FS.getlength(' '); idx += 1
+        y_ += hs if b['antes'] else 0
+        itens.append((_ed_palavra_img(b['big'], fb, ED_CREAM, -0.03, 2), off, y_ - 20 - fb.size * 0.18, b['pal'][b['k']])); idx = b['k'] + 1
+        y_ += hb; x = off + xd
+        for s in b['depois']:
+            itens.append((_ed_palavra_img(s, FS, (255, 255, 255), -0.01), x, y_ - 20, b['pal'][idx])); x += _ed_trk(FS, s, -0.01) + FS.getlength(' '); idx += 1
+    else:
+        lw = _ed_linha(F1, b['txt']); x = W / 2 - lw / 2
+        for s, w in zip(b['txt'], b['pal']):
+            itens.append((_ed_palavra_img(s, F1, (255, 255, 255), -0.01), x, yc - F1.size * 0.6 - 20, w)); x += _ed_trk(F1, s, -0.01) + F1.getlength(' ')
+    sai = 1 - P(t, b['t1'], b['t1'] + 0.12)
+    L = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for im, x, y_, w in itens:
+        u = P(t, w['t0'] - 0.03, w['t0'] - 0.03 + 0.22)
+        if u <= 0: continue
+        e_ = eio(u); r = 9 * (1 - e_)
+        im2 = im.filter(ImageFilter.GaussianBlur(r)) if r > 0.4 else im
+        a = e_ * sai
+        if a < 1: im2 = im2.copy(); im2.putalpha(im2.split()[3].point(lambda q, a=a: int(q * a)))
+        L.alpha_composite(im2, (int(x - 20), int(y_)))
+    bb = L.getbbox()
+    if not bb: return f
+    x0, y0, x1, y1 = max(0, bb[0] - 30), max(0, bb[1] - 30), min(W, bb[2] + 30), min(H, bb[3] + 34)
+    reg = L.crop((x0, y0, x1, y1)); sh = Image.new('RGBA', reg.size, (0, 0, 0, 0))
+    sh.putalpha(reg.split()[3].point(lambda q: int(q * 0.8))); sh = sh.filter(ImageFilter.GaussianBlur(10))
+    S = Image.new('RGBA', (W, H), (0, 0, 0, 0)); S.alpha_composite(sh, (x0, y0 + 4)); S.alpha_composite(L)
+    return textos_rgba(f, S)
+def manchete(f, t):
+    """Manchete opcional no começo (cfg "manchete": {"texto": "...", "ate": 10}): Plus Jakarta Sans ExtraBold preta numa caixa branca."""
+    m = cfg.get('manchete')
+    if not m or not m.get('texto'): return f
+    alvo = m.get('ate', 10.0); cand = [w['t0'] for w in PAL if 8.5 <= w['t0'] <= 10.5]
+    fim = min(cand, key=lambda x: abs(x - alvo)) if cand and 'ate' not in m else alvo
+    t0 = m.get('de', 0.25)
+    if t < t0 or t > fim + 0.3: return f
+    ft = fonte('PlusJakartaSans', 64, 800); pal = m['texto'].split(); linhas, cur = [], []
+    for p in pal:
+        if cur and ft.getlength(' '.join(cur + [p])) > ED_W - 60: linhas.append(' '.join(cur)); cur = []
+        cur.append(p)
+    linhas.append(' '.join(cur)); y = m.get('y', 330); a = eio(P(t, t0, t0 + 0.3)) * (1 - P(t, fim, fim + 0.25))
+    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); lh = 82
+    for i, s in enumerate(linhas):
+        tw = ft.getlength(s); yy = y + i * lh; dy = 30 * (1 - eio(P(t, t0, t0 + 0.35)))
+        d.rectangle((W / 2 - tw / 2 - 26, yy - lh / 2 + dy, W / 2 + tw / 2 + 26, yy + lh / 2 + dy), fill=(255, 255, 255, int(255 * a)))
+        d.text((W / 2, yy + dy), s, font=ft, fill=(0, 0, 0, int(255 * a)), anchor='mm')
+    return textos_rgba(f, L)
+
 def legenda(f, t):
     """Legenda estilo do pacote: a frase aparece inteira, as palavras já faladas em branco e as próximas apagadinhas.
     Palavra em `destaques` = sozinha, dourada, itálica minúscula. Palavra em `impacto` = sozinha, dourada, condensada maiúscula."""
     if not cfg.get('legenda', True): return f
+    if cfg.get('legenda_estilo') == 'editorial': return legenda_editorial(f, t)
     bl = next((b for b in BL if b[0]['t0'] - 0.05 <= t < (b[-1]['t1'] + 0.25)), None)
     if not bl: return f
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
@@ -123,7 +289,7 @@ def checklist_pilulas(f, e, t):
     """Checklist em pílulas (padrão): cada item entra como uma etiqueta branca arredondada, com check preto que se desenha,
     no momento em que é falado — empilhadas do lado, como nos stories."""
     t0, t1 = e['t0'], e['t1']; its = e['itens']; ft = fonte('Poppins-Bold', 40)
-    x0, y0, gap = e.get('x', 80), e.get('y', 1060), 100; sai = P(t, t1 - 0.35, t1)
+    x0, y0, gap = e.get('x', 80), e.get('y', 380 if cfg.get('legenda_estilo') == 'editorial' else 1060), 100; sai = P(t, t1 - 0.35, t1)
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     if e.get('titulo'):
         a = ent(t, t0) * (1 - sai); tt = e['titulo']
@@ -534,7 +700,7 @@ def frame(t):
     if TRK is not None and any(e['tipo'] == 'orbita' and e.get('t0', T_IN) - 0.5 <= tv < e.get('t1', T_OUT) for e in EF): rastreia(f, t)
     f = frame_antes_mascara(tv, f, mask)
     f = aplica(f, tv, mask)
-    f = legenda(f, tv)
+    f = legenda(f, tv); f = manchete(f, tv)
     return f
 
 # render: áudio original do trecho (a fala), sem música
