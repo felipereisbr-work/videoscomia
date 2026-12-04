@@ -3,7 +3,7 @@
 Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
 
 Regras que valem pra todos: fala perfeita, nada de cena repetida, sorriso sempre inteiro e conferente no final. Também vale a **regra 10**: o vídeo termina devagar na foto ampliada do maior sorriso (nos modelos 1 e 2 o final é o card do perfil).
-Aprovados com material real (paciente Rayssa): modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6.
+Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia).
 
 ## Modelo 1 — Reels História (✅ aprovado com material real)
 
@@ -94,14 +94,25 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 na subcategoria FRAMES (fr
 - conferente no final
 ```
 
-## Modelo 5 — Caras e Bocas (✅ pronto)
+## Modelo 5 — Caras e Bocas (✅ aprovado com material real)
 
-**O que mandar:** 2 a 7 vídeos curtos do depois (sorriso, risada, close da boca) + 1 ou 2 vídeos ou fotos do antes. Opcional: foto de frente do antes e do depois.
+**O que mandar:** vídeos do depois rindo/sorrindo (momentos diferentes), 1 vídeo ou foto do antes, close da boca do antes (vídeo ou foto) e 2 a 3 fotos REAIS do depois.
+
+**Como sai:** takes longos de sorriso, close da boca em vídeo, antes em P&B com travadinha, flash quente, bocas antes/depois empilhadas e final devagar no maior sorriso.
 
 ```
 VideoClínica IA — modelo 5 (Caras e Bocas). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/05-caras-e-bocas/MODELO.md:
+- takes longos (~2 a 3 s), abrindo no depois
+- close da boca em vídeo
+- antes em P&B com travadinha
+- flash quente só na volta pra cor
+- momentos diferentes do depois
+- bocas antes/depois empilhadas (nunca rosto inteiro lado a lado)
+- final devagar na foto ampliada do maior sorriso
+- só fotos REAIS do depois, nunca imagem gerada por IA
+- conferente no final
 ```
 
 ## Modelo 6 — Reels Planejamento (✅ aprovado com material real)

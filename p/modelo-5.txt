@@ -1,3 +1,12 @@
 VideoClínica IA — modelo 5 (Caras e Bocas). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/05-caras-e-bocas/MODELO.md:
+- takes longos (~2 a 3 s), abrindo no depois
+- close da boca em vídeo
+- antes em P&B com travadinha
+- flash quente só na volta pra cor
+- momentos diferentes do depois
+- bocas antes/depois empilhadas (nunca rosto inteiro lado a lado)
+- final devagar na foto ampliada do maior sorriso
+- só fotos REAIS do depois, nunca imagem gerada por IA
+- conferente no final

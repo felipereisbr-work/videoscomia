@@ -20,7 +20,7 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 2. **Reels História 2** — a História + efeitos (órbita, escrita à mão, texto atrás, recap) + legenda editorial ✅ (mesmo vídeo principal do modelo 1; leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 3. **Reels Momentos** — a fala e as reações do paciente conduzem; abre no momento de mais emoção (P&B), rajadas de bastidores, corte seco ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 4. **Reels na Batida** — 2 subcategorias: **MOSAICO** (quadradinhos, drop, cortina, mosaico final) e **FRAMES** (tela cheia, um quadro por vez, P&B ↔ cor a cada ~2 s) ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
-5. **Caras e Bocas** — vídeos de expressões e sorriso, clima de luxo, cortes na batida ✅
+5. **Caras e Bocas** — takes longos de sorriso e risada, close da boca em vídeo, antes P&B com travadinha, bocas empilhadas, final no maior sorriso ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 6. **Reels Planejamento** — animação do planejamento digital do sorriso + revelação do depois ✅
 7. **Reels Protocolo Fotográfico** — visor de câmera "tirando" as fotos do protocolo, antes e depois ✅
 8. **Reels Carrossel** — esteira de fotos e bastidores deslizando sem corte ✅
