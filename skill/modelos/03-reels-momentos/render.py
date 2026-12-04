@@ -56,6 +56,25 @@ for arq_, t_ in cfg.get('tirar_legenda', []):          # palavra errada/gaguejo 
     for w in TR.get(arq_, []):
         if abs(w['t0'] - t_) < 0.08: w['w'] = ''
 
+# nunca cortar a fala no meio: se o pedaço termina com som (palavra ou risada), estica até o silêncio (no máximo +0,7 s)
+if cfg.get('ajustar_fim', True) and falas:
+    import ia as _ia
+    _EN = {}
+    for c in CENAS:
+        if c['tipo'] != 'fala': continue
+        if c['arquivo'] not in _EN:
+            _, e_ = _ia._energia(Pth(c['arquivo'])); db_ = 20 * np.log10(e_ + 1e-9); _EN[c['arquivo']] = (db_, np.percentile(db_, 90))
+        db_, ref_ = _EN[c['arquivo']]; novo = []
+        for j, (a, b) in enumerate(c['pedacos']):
+            lim = c['pedacos'][j + 1][0] if j + 1 < len(c['pedacos']) else b + 0.7
+            prox = [w['t0'] for w in TR.get(c['arquivo'], []) if w['t0'] >= b - 0.01]
+            if prox: lim = min(lim, prox[0] - 0.03)          # não entra na palavra seguinte (que foi tirada de propósito)
+            i = int(b * 50); i1 = int(min(lim, b + 0.7) * 50)
+            while i < min(i1, len(db_) - 5) and not np.all(db_[i:i + 5] < ref_ - 20): i += 1
+            b2 = min(lim, i / 50 + 0.08)
+            if b2 > b + 0.02: avisos.append(f"{c['arquivo']}: fala terminava com som em {b:.2f}s — estiquei até {b2:.2f}s pra não cortar")
+            novo.append([a, max(b, b2)])
+        c['pedacos'] = novo
 m = batidas(cfg['musica']); bt = m['batidas']; BEAT = float(np.median(np.diff(bt))) if len(bt) > 2 else 0.6
 T0 = bt[0] if bt else 0.0
 SEG = []; t = 0.0; FLASH = []; CAPS = []

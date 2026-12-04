@@ -10,6 +10,9 @@ na batida de uma música emocional, que abaixa sozinha quando alguém fala. Dura
 - **Vídeo sem som:** câmera que gravou o mesmo momento por outro ângulo, sem áudio, entra só como cena muda. A fala sai sempre do vídeo que tem som.
 - **Efeitos das referências:** P&B pontual e neutro, rajada de takes curtinhos, voz por cima do antes em P&B e corte seco (detalhes abaixo). Câmera lenta (`"lenta": true`), `flash`, `luz`, `boca` e `fim` são opcionais e não estão nas referências.
 - **Música:** sempre da pasta do modelo (`musica.py "momentos"`). Variar sempre.
+- **NUNCA cortar a fala antes da hora.** Cada pedaço vai até o fim da última palavra, e da risada se houver, e só corta no silêncio. A frase tem que dar pra entender inteira.
+  - O script estica sozinho o pedaço que termina com som, até +0,7 s (`"ajustar_fim": true`).
+  - Mesmo assim, confira com o volume (`ia._energia`) e com as palavras: o fim do pedaço é o `t1` da última palavra mais uns 0,2 s, não o `t0`.
 - **Takes com tempo:** cada cena com **pelo menos 3 batidas (~2 a 3 s)**. Câmera lenta e sorriso em cor: 4 a 6 batidas. Nada de take passando correndo.
 - **Transições:** corte seco, como as referências. Os pulos dentro de uma mesma fala ganham uma fusão curtinha de 0,25 s para não dar solavanco. `"fusao": 0.4` liga uma fusão entre cenas, mas só use se o Felipe pedir.
 - Sorriso sempre inteiro. Nada de nome na tela.
