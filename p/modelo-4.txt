@@ -1,16 +1,14 @@
 VideoClínica IA — modelo 4 (Reels na Batida). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/04-reels-na-batida/MODELO.md:
-- corte seco na batida, sem flash nem transição
-- antes em P&B e depois em cor
-- grade 2x2 montando com a boca em close girada em pé
-- cartão do depois por cima da grade
-- rajada de bastidores em P&B
+- depois em segredo até o drop
+- montagem do antes com pulinho e a boca em close girada em pé
+- bastidores em P&B
 - drop no depois
-- alternância antes/depois na mesma pose
-- boca antes → boca depois
-- grade piscando e apagando no final
-- nunca antes e depois de rosto inteiro em tela dividida
+- cortina de luz revelando o depois
+- bocas antes/depois
+- mosaico do depois com cartão por cima no final
+- nunca rosto inteiro lado a lado
 - montagem sem take parado nem rosto ampliado
 - sorriso sempre inteiro
 - conferente no final

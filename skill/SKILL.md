@@ -19,7 +19,7 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 1. **Reels História** — a história do paciente narrada pelo dentista ✅ (exige o **vídeo principal**: o dentista contando a história olhando pra câmera; sem ele, peça antes de montar)
 2. **Reels História 2** — a História + efeitos (órbita, escrita à mão, texto atrás, recap) + legenda editorial ✅ (mesmo vídeo principal do modelo 1; leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 3. **Reels Momentos** — a fala e as reações do paciente conduzem; abre no momento de mais emoção (P&B), rajadas de bastidores, corte seco ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
-4. **Reels na Batida** — grade 2x2, antes P&B / depois cor, corte seco na batida (padrões das 7 referências) ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
+4. **Reels na Batida** — montagem do antes na batida, revelação do depois no drop, cortina, mosaico final ✅ (leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 5. **Caras e Bocas** — vídeos de expressões e sorriso, clima de luxo, cortes na batida ✅
 6. **Reels Planejamento** — animação do planejamento digital do sorriso + revelação do depois ✅
 7. **Reels Protocolo Fotográfico** — visor de câmera "tirando" as fotos do protocolo, antes e depois ✅
