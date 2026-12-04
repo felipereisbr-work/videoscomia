@@ -7,6 +7,7 @@ Reels na Batida com a animação do planejamento digital do sorriso sobre a foto
 4. DROP: o DEPOIS em tela cheia.
 5. Antes / planejamento / depois empilhados.
 6. Poses do depois.
+7. **Final (regra 10):** a foto AMPLIADA com o maior sorriso, com zoom lento e escurecendo devagar (~3,4 s). O script escolhe a foto sozinho, entre `depois_frente` e `depois_extra`, e tira essa foto das poses pra não repetir. Para forçar outra: `"final_foto"`.
 
 Duração: 15 a 25 s. Em música rápida, a skill usa uma batida sim, outra não, pra animação não correr.
 

@@ -88,7 +88,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que
 ```
 VideoClínica IA — modelo 6 (Reels Planejamento). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 6 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 6 com as fotos e vídeos que estou mandando. Termine SEMPRE devagar na foto ampliada do maior sorriso (regra 10).
 ```
 
 ## Modelo 7 — Reels Protocolo Fotográfico (✅ pronto)

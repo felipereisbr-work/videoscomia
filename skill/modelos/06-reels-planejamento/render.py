@@ -102,14 +102,24 @@ for p_ in cfg.get('depois_extra', []):
     im = foto(Pth(p_)); r = rosto(im)
     if horizontal(im): fin.append(np.asarray(em_pe(im, W, H), np.float32)); avisos.append(f'{p_}: foto horizontal girada')
     elif r: fin.append(np.asarray(enquadra(im, r, W, H, 760, 300), np.float32))
+# REGRA 10: o vídeo termina DEVAGAR na foto ampliada do MAIOR sorriso (sai das poses pra não repetir)
+cand_f = [cfg['depois_frente']] + list(cfg.get('depois_extra', []))
+if cfg.get('final_foto'): cand_f = [cfg['final_foto']]
+notas_f = [tamanho_sorriso(foto(Pth(p_))) for p_ in cand_f]; ESC_F = cand_f[int(np.argmax(notas_f))]
+avisos.append(f'final: {ESC_F} (maior sorriso)')
+_imf = foto(Pth(ESC_F)); FIM_FN = final_sorriso(_imf, rosto(_imf), cfg.get('final_s', 3.4))
+if ESC_F in cfg.get('depois_extra', []):
+    k_ = cfg['depois_extra'].index(ESC_F)
+    if len(fin) > 1 and k_ < len(fin): fin.pop(k_)
 if not fin: fin = [D]
 
 B, T0, m = grade(cfg['musica'], 14, 8 + 2 * max(2, len(fin)) + 2, max_bpm=130)
-dv = cfg.get('depois_video'); NF = max(2, len(fin)); END = B(22 + 2 * NF) + 0.8
+dv = cfg.get('depois_video'); NF = max(2, len(fin)); T_FIM = B(22 + 2 * NF); END = T_FIM + cfg.get('final_s', 3.4)
 DVF = Leitor(Pth(dv['arquivo']), dv.get('inicio', 0.5), speed=0.5) if dv else None
 
 def frame(t):
     it = []
+    if t >= T_FIM: return FIM_FN(t - T_FIM)
     if t < B(14):
         z, cx, cy = cam(t); f = warp(A, z, cx, cy)
         pl = P(t, B(0), B(1)); g = f.mean(2, keepdims=True); f = f * (1 - 0.38 * pl) + (g * 0.9 + np.array([10, 18, 30], np.float32)) * 0.38 * pl
@@ -164,7 +174,7 @@ def frame(t):
         fl = P(t, B(22) - 0.05, B(22)) * (1 - P(t, B(22), B(22) + 0.3)); f = f * (1 - 0.5 * fl) + 255 * 0.5 * fl
     fl = P(t, B(14) - 0.05, B(14)) * (1 - P(t, B(14), B(14) + 0.35)); f = f * (1 - 0.7 * fl) + 255 * 0.7 * fl
     f = textos(f, it)
-    return f * clip01((END - t) / 0.5) * clip01((t - T0 + 0.01) / 0.15)
+    return f * clip01((t - T0 + 0.01) / 0.15)
 
-fol = gerar(frame, T0, END, cfg['musica'], OUT, 0.7)
+fol = gerar(frame, T0, END, cfg['musica'], OUT, 1.6)
 print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'bpm': round(m['bpm'], 1), 'folha': fol}, ensure_ascii=False))

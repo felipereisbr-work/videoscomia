@@ -273,3 +273,23 @@ class Leitor:
         self.last = np.frombuffer(b, np.uint8).reshape(self.size[1], self.size[0], 3); return self.last
 
 def eh_video(path): return os.path.splitext(path)[1].lower() in ('.mov', '.mp4', '.m4v', '.avi', '.mkv', '.webm', '.3gp')
+
+def tamanho_sorriso(img):
+    """Quão aberto/largo é o sorriso numa foto (PIL ou array): largura da boca + 2 x abertura, em relação à largura do rosto.
+    Regra 10: o vídeo termina na foto ampliada com o MAIOR sorriso. 0 se não achar o rosto."""
+    try:
+        import ia
+        M = ia.malha(np.asarray(img)); Pm = M[0][:, :2]; rw = np.linalg.norm(Pm[454] - Pm[234])
+        return float((np.linalg.norm(Pm[291] - Pm[61]) + 2.0 * np.linalg.norm(Pm[14] - Pm[13])) / rw)
+    except Exception: return 0.0
+
+def final_sorriso(img, r, D, olho_y=800, olho_dist=250):
+    """Regra 10: devolve fn(t_local) -> quadro (array float32) da foto AMPLIADA do maior sorriso, zoom bem lento
+    desacelerando e escurecendo devagar no último 1,4 s. D = duração (~3,4 s). Use fade de ~1,6 s na música."""
+    base = enquadra(img, r, W, H, olho_y, olho_dist)
+    def fn(t):
+        u = min(1.0, max(0.0, t / D)); e = 1 - (1 - u) ** 2
+        im = np.asarray(push(base, e, 0.10), np.float32)
+        fd = max(0.0, min(1.0, (t - (D - 1.4)) / 1.4))
+        return im * (1 - fd * fd)
+    return fn
