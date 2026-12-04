@@ -224,6 +224,7 @@ if PR:                                                # só o CABEÇALHO do perf
         out_ = os.path.splitext(OUT)[0] + '_card.png'; PCARD.save(out_); print(json.dumps({'card': out_})); sys.exit()
 FHW = fonte('LaBelleAurore', 72); FRC = fonte('Anton', 110)
 ED_ON = cfg.get('legenda_estilo') == 'editorial'
+if ED_ON: FHW = fonte('LaBelleAurore', 96)          # com a legenda editorial a escrita fica sozinha na tela: maior
 if ED_ON and PR:                                      # legenda editorial: no fim, uma linha só (formato B) logo acima do card do perfil
     G['LEG_ZONAS'] = [{'t0': PRT - 0.2, 't1': DUR + 1, 'so_b': True, 'y': PR.get('y', 1340) - (PCARD.height - 60) / 2 - 62}]
 CORTES = sorted({round(v['de'], 2) for v in VIS} | set(LUZ) | ({PRT} if PR else set()))
@@ -272,15 +273,17 @@ def frame(t):
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     for e in ESC:
         if e['de'] <= t < e['ate']:
-            s = e['texto']; n_ = max(1, int(len(s) * clip01((t - e['de']) / max(0.3, len(s) / 16)))); y = e.get('y', 1040 if ED_ON else 1180) + 92 * e.get('linha', 0)
-            d.text((92, y + 3), s[:n_], font=FHW, fill=(0, 0, 0, 120), anchor='ls'); d.text((90, y), s[:n_], font=FHW, fill=(255, 255, 255, 255), anchor='ls')
+            s = e['texto']; n_ = max(1, int(len(s) * clip01((t - e['de']) / max(0.3, len(s) / 16)))); y = e.get('y', 1040 if ED_ON else 1180) + (118 if ED_ON else 92) * e.get('linha', 0)
+            d.text((93, y + 4), s[:n_], font=FHW, fill=(0, 0, 0, 150), anchor='ls', stroke_width=1, stroke_fill=(0, 0, 0, 150)); d.text((90, y), s[:n_], font=FHW, fill=(255, 255, 255, 255), anchor='ls', stroke_width=1, stroke_fill=(255, 255, 255, 255))
     if PR and t >= PRT:
         u = clip01((t - PRT) / 0.4); sc = 0.25 + 0.75 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2)
         c = PCARD.resize((max(1, int(PCARD.width * sc)), max(1, int(PCARD.height * sc))), Image.LANCZOS)
         if u < 1: c.putalpha(c.split()[3].point(lambda v_: int(v_ * min(1, u * 2.5))))
         L.alpha_composite(c, (int(W / 2 - c.width / 2), int(PR.get('y', 1340) - c.height / 2)))
     f = textos_rgba(f, L)
-    f = legenda(f, t); f = manchete(f, t)               # a legenda continua junto do card, como na referência
+    if not any(e['de'] <= t < e['ate'] for e in ESC):  # escrita à mão na tela = a legenda para (volta quando a escrita sai)
+        f = legenda(f, t)                               # a legenda continua junto do card, como na referência
+    f = manchete(f, t)
     return f * clip01(t / 0.12) * clip01((DUR - t) / 0.5)
 
 # ------------------------------------------------------------------ áudio: narração + fala do paciente (mesmo volume) + música baixinha opcional
@@ -302,6 +305,17 @@ def audio(path):
         raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-i', cfg['musica'], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
         mus = np.frombuffer(raw, np.float32).copy(); mus = np.tile(mus, int(len(out) / max(1, len(mus))) + 1)[:len(out)]
         mus *= 0.10 / max(1e-6, rms(mus)) * rms(out[out != 0]) ; out += mus * 0.9
+    if cfg.get('som_escrita', True) and ESC:             # "tac, tac": um toquezinho a cada letra que a mão escreve
+        rng = np.random.default_rng(5); n = int(0.022 * SR); tt = np.arange(n) / SR; ref_ = rms(out[out != 0])
+        for e in ESC:
+            s_ = e['texto']; dur_ = max(0.3, len(s_) / 16)
+            for k, c in enumerate(s_):
+                if c == ' ': continue
+                t_ = e['de'] + k / len(s_) * dur_; o = int(t_ * SR)
+                if o + n >= len(out): continue
+                nz = np.diff(rng.standard_normal(n + 1)).astype(np.float32) * np.exp(-tt / 0.0035)
+                tk = (nz * 0.6 + np.sin(2 * np.pi * rng.uniform(1700, 2300) * tt) * np.exp(-tt / 0.006)) * rng.uniform(0.75, 1.0)
+                out[o:o + n] += tk.astype(np.float32) * ref_ * 0.9
     out = out[:int(DUR * SR)]; out[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))
     open(path, 'wb').write(np.clip(out, -1, 1).astype(np.float32).tobytes()); return SR
 

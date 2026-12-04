@@ -7,7 +7,7 @@ e siga tudo de lá. A diferença é que o plano ganha `efeitos` e `recap`:
 | momento da fala | efeito (`efeitos` / `recap`) |
 |---|---|
 | quando a fala apresenta quem é o paciente | `orbita`: fotos e vídeos da vida dele girando em volta do dentista |
-| quando a fala enumera o que o paciente queria | `checklist`: os itens marcam no ritmo da fala, sem cobrir o sorriso |
+| quando a fala enumera o que o paciente queria | `escrita` à mão, item por item, com o "tac" (veja abaixo); ou `checklist` em pílulas |
 | palavra forte de virada (ex.: "naturalidade") | `texto_atras`: a palavra gigante atrás da cabeça do dentista |
 | antes do print do Instagram | `recap`: a jornada rebobinando (espelho → depois → planejamento → bastidores → antes), 1 a 2 s |
 
@@ -24,10 +24,28 @@ No modelo 2 use `"legenda_estilo": "editorial"` no plano. O script monta tudo so
 - **Texto:** tudo minúsculo, menos o começo de frase e os nomes em `"nomes_proprios": [...]` (WhatsApp e similares ficam como são), sem pontuação.
 - **Posição:** centro a 62% da altura (~1190 px), dentro de x 70–950. Sombra preta 80%, 4 px para baixo, desfoque 10.
 - **Animação:** cada palavra aparece 0,03 s antes de ser falada e sai do desfoque em 0,22 s. O bloco some em 0,12 s. Se a pausa for menor que 0,7 s, não fica tela vazia.
-- **Manchete (opcional):** `"manchete": {"texto": "Ela queria um sorriso de autoridade"}`. É uma caixa branca com letra preta (Plus Jakarta Sans ExtraBold 64) no topo, que sai perto dos 10 s, no começo de uma palavra.
+- **Sem manchete:** a legenda começa no início do vídeo. Só use `"manchete"` se o aluno pedir.
 - **Com a legenda editorial, o resto se ajusta sozinho:**
   - o checklist em pílulas sobe para y 380 (acima da cabeça)
   - o "recap" sobe
   - no print do perfil a legenda vira uma linha só, logo acima do card
-  - não use `escrita` junto: ela disputa espaço com a palavra grande
 - Para conferir antes de gerar tudo: `render.py plano.json saida.mp4 --quadros 10.5,25,79` grava só esses quadros.
+
+## Escrita à mão (modelo 2): interrompe a legenda
+Nos momentos em que a fala **enumera qualidades ou passos**, use `escrita` no lugar da legenda e do checklist. Exemplos:
+- "mais madura, mais forte, versão 2.0" (o que ela queria)
+- "evoluir, refinar, elevar" (o que foi feito)
+- "forte, elegante, profissional" (o resultado)
+
+Como funciona:
+- Cada item é uma linha (`"linha": 0, 1, 2`) e começa a ser escrito na hora em que é falado (`"de"`, em segundos da narração).
+- Todos os itens saem juntos no `"ate"`, logo antes da próxima frase.
+- Enquanto a escrita está na tela a legenda para, e volta depois.
+- Cada letra escrita faz um "tac" baixinho (desligue com `"som_escrita": false`).
+- Use de 3 a 5 vezes no vídeo, só onde couber. Fala corrida continua com legenda.
+
+```json
+"escrita": [{"de": 34.9, "ate": 39.1, "texto": "mais madura", "linha": 0},
+            {"de": 35.8, "ate": 39.1, "texto": "mais forte", "linha": 1},
+            {"de": 37.5, "ate": 39.1, "texto": "versão 2.0", "linha": 2}]
+```
