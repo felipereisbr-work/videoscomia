@@ -78,7 +78,10 @@ for b in cfg.get('bastidores', [])[:4]:
 slow = clipe(P(cfg['bastidores'][0]['arquivo']), cfg['bastidores'][0].get('inicio', 0.5), int(2 * beat * FPS) + 20,
              speed=0.35, size=(540, 960)) if cfg.get('bastidores') else None
 cel4 = slow if slow else pb(cA_M)                       # 4ª célula da montagem (só antes/bastidor: o depois é segredo até o drop)
-pbs = bast if bast else [pb(cA_FR), pb(cA_34), pb(cA_M), pb(cA_FR.transpose(Image.FLIP_LEFT_RIGHT))]
+pbs = list(bast)
+for extra in [pb(cA_M), pb(cA_34), pb(cA_FR), pb(cA_FR.transpose(Image.FLIP_LEFT_RIGHT))]:   # menos de 4 bastidores: completa com o antes em P&B
+    if len(pbs) >= 4: break
+    pbs.append(extra)
 
 dv = cfg.get('depois_video')
 n_drop = int((B(18) - B(14)) * FPS) + 2

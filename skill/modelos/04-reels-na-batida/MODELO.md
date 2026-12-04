@@ -17,7 +17,11 @@ Estrutura:
 ## Regras (aprovadas pelo Felipe)
 - **Nunca o rosto inteiro do antes e do depois lado a lado.** Não fica bonito. A comparação é feita pela cortina de luz (mesmo enquadramento) e pelas bocas uma em cima da outra.
 - **Não repetir momento:** o vídeo do depois entra só no drop. As poses usam as fotos do depois (`depois_lado` e `depois_extra`).
-- Bastidor bom pra montagem: o momento antes da revelação (mão tapando a boca), câmera mostrando a foto, sessão de fotos.
+- **Montagem do começo:** só imagens com vida ou com um recorte bonito. **Nada de take parado** (a dentista em pé com a mão na boca da paciente) **nem rosto ampliado/cortado.**
+  - Use as fotos do antes, de frente e outra do antes.
+  - A boca do antes vai em close horizontal, que gira e ocupa o quadro em pé. Recorte com a malha a boca inteira com margem e salve como `antes_boca` e `depois_boca`, na mesma escala.
+  - No 4º quadro entra um bastidor em movimento: a câmera mostrando a foto, a sessão de fotos.
+- Bastidores em P&B: só takes com ação. Se tiver menos de 4, o script completa com o antes em P&B (não repete take).
 - Música da pasta "na batida", sem propaganda.
 - Rode o conferente e olhe todas as folhas.
 
