@@ -16,9 +16,13 @@ A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 
 | 22–26 | poses do depois (fotos) |
 | 26–28 | boca do antes em cima, boca do depois embaixo (mesma escala, faixa inteira, boca inteira) |
 | 28–30 | pisca-pisca |
-| 30–fim | **mosaico do depois** montando na meia batida → **cartão do depois** por cima (foto menor no centro) → apaga pro preto |
+| 30–33 | **mosaico do depois** montando na meia batida → **cartão do depois** por cima (foto menor no centro) |
+| 33–fim (~3,4 s) | **FIM: a foto AMPLIADA da pessoa com o MAIOR SORRISO**, zoom bem lento e escurecendo devagar (música sai junto) |
 
 ### Regras do Felipe
+- **SEMPRE terminar na foto ampliada da pessoa com o maior sorrisão que tiver, e terminar DEVAGAR.**
+  - O script escolhe sozinho a foto do depois com o sorriso mais aberto, pela malha do rosto. Para forçar outra, use `"final_foto": "arquivo.jpg"`.
+  - O final segura ~3,4 s, com zoom lento e o escurecimento e a música saindo em ~1,5 s. Nada de final seco.
 - **A TELA INICIAL TEM QUE TER: um antes em foto, um depois em foto e pelo menos UM VÍDEO da paciente.** Nunca só o antes.
   - Ordem de preferência do vídeo: ela se emocionando (revelação, choro, risada), se olhando no espelho, ou, se não tiver, um vídeo de sorriso (sorrindo, caras e bocas).
   - Use `abertura_video` com `zoom` e `centro` para aproximar nela quando o vídeo é aberto.

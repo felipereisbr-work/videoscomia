@@ -61,7 +61,8 @@ N_ANTES, N_DEPOIS = 14, 19
 if len(bt) < N_ANTES + N_DEPOIS: sys.exit('música curta demais para o modelo (precisa de ~33 batidas)')
 j = melhor_drop(m, N_ANTES, N_DEPOIS)
 B = lambda i: bt[j - N_ANTES + i]
-T0 = max(0.0, B(0) - 0.08); END = B(33) + 0.45 if j - N_ANTES + 33 < len(bt) else B(30) + 2.2
+T0 = max(0.0, B(0) - 0.08); T_FIM = B(33) if j - N_ANTES + 33 < len(bt) else B(30) + 1.8
+END = T_FIM + cfg.get('final_s', 3.4)          # REGRA: termina DEVAGAR na foto ampliada do maior sorriso
 beat = B(1) - B(0)
 
 # ---------------- peças
@@ -179,7 +180,7 @@ def pop(im, idade):                                          # quadrinho entra c
     if idade >= 0.12: return im
     z = 1.08 - 0.08 * (idade / 0.12); w_, h_ = im.size; im2 = im.resize((int(w_ * z), int(h_ * z)))
     l, t = (im2.width - w_) // 2, (im2.height - h_) // 2; return im2.crop((l, t, l + w_, t + h_))
-# 9) mosaico final do depois montando na meia batida -> cartão do depois por cima (picture-in-picture) -> apaga
+# 9) mosaico final do depois montando na meia batida -> cartão do depois por cima (picture-in-picture)
 hb = (B(31) - B(30)) / 2; ENT9 = [B(30) + k * hb for k in range(4)]; T_CARD = B(32)
 card = full(extras[0] if extras else dF).resize((520, 924))
 def final(f, p):
@@ -188,12 +189,29 @@ def final(f, p):
     if t >= T_CARD:
         z = min(1.0, 0.8 + 0.2 * min(1, (t - T_CARD) / 0.15)); cw, ch = int(520 * z), int(924 * z)
         c.paste(card.resize((cw, ch)), ((W - cw) // 2, (H - ch) // 2))
-    fd = max(0.0, min(1.0, (t - (END - 0.45)) / 0.45))
-    return Image.blend(c, Image.new('RGB', (W, H)), fd) if fd > 0 else c
-seg(B(30), END, final)
+    return c
+seg(B(30), T_FIM, final)
+# 10) REGRA DO FELIPE: SEMPRE termina na foto AMPLIADA da pessoa com o MAIOR SORRISO, e termina DEVAGAR
+def tamanho_sorriso(st_):
+    try:
+        import ia
+        M = ia.malha(np.asarray(st_[0])); Pm = M[0][:, :2]; rosto_w = np.linalg.norm(Pm[454] - Pm[234])
+        return (np.linalg.norm(Pm[291] - Pm[61]) + 2.0 * np.linalg.norm(Pm[14] - Pm[13])) / rosto_w
+    except Exception: return 0.0
+cands = [x for x in [dF, d34] + extras if x]
+if cfg.get('final_foto'): cands = [st('final_foto')]
+notas_s = [round(tamanho_sorriso(x), 3) for x in cands]; maior = cands[int(np.argmax(notas_s))]
+avisos.append(f'final: foto do maior sorriso (notas {notas_s})')
+fF = enquadra(maior[0], maior[1], W, H, 800, 250)            # rosto grande na tela, rosto e sorriso inteiros
+def fim_lento(f, p):
+    t = f / FPS; D = END - T_FIM; u = min(1.0, t / D); e = 1 - (1 - u) ** 2   # zoom bem lento, desacelerando
+    im = push(fF, e, 0.10)
+    fd = max(0.0, min(1.0, (t - (D - 1.4)) / 1.4))                            # escurece devagar no último 1,4 s
+    return Image.blend(im, Image.new('RGB', (W, H)), fd * fd) if fd > 0 else im
+seg(T_FIM, END, fim_lento)
 
 dur = END - T0
-enc = encoder(OUT, cfg['musica'], T0, dur)
+enc = encoder(OUT, cfg['musica'], T0, dur, fade=1.6)   # música também sai devagar
 for i in range(int(round(dur * FPS))):
     t = T0 + i / FPS
     if t < segs[0][0]: im = Image.new('RGB', (W, H))

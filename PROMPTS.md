@@ -52,7 +52,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 
 **O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Fica bem melhor com: outra foto do antes, 2 ou 3 fotos do depois (uma de frente, uma de lado), vídeo do depois rindo e 2 a 4 vídeos curtos de bastidor com ação (câmera, sessão de fotos, procedimento).
 
-**Como sai:** tela inicial com antes, depois e um vídeo da paciente na batida, bastidores em P&B, o depois revelado no drop, cortina de luz do antes pro depois, poses, bocas antes/depois e mosaico do depois com cartão por cima no final.
+**Como sai:** tela inicial com antes, depois e um vídeo da paciente na batida, bastidores em P&B, o depois revelado no drop, cortina de luz do antes pro depois, poses, bocas antes/depois, mosaico do depois com cartão por cima e final lento na foto ampliada do maior sorriso.
 
 ```
 VideoClínica IA — modelo 4 (Reels na Batida). Antes de tudo, rode no terminal:
@@ -63,7 +63,8 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que
 - drop no depois
 - cortina de luz revelando o depois
 - bocas antes/depois
-- mosaico do depois com cartão por cima no final
+- mosaico do depois com cartão por cima
+- SEMPRE terminar na foto ampliada do maior sorriso, devagar
 - nunca rosto inteiro lado a lado
 - montagem sem take parado nem rosto ampliado
 - sorriso sempre inteiro
