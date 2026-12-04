@@ -17,7 +17,7 @@ Quando pedirem "menu" (ou não disserem o que querem), mostre esta lista e pergu
 
 **Modelos de Reels**
 1. **Reels História** — a história do paciente narrada pelo dentista ✅ (exige o **vídeo principal**: o dentista contando a história olhando pra câmera; sem ele, peça antes de montar)
-2. **Reels História 2** — a História + efeitos (órbita, checklist, texto atrás, recap) ✅ (mesmo vídeo principal do modelo 1)
+2. **Reels História 2** — a História + efeitos (órbita, escrita à mão, texto atrás, recap) + legenda editorial ✅ (mesmo vídeo principal do modelo 1; leia as REGRAS OBRIGATÓRIAS no MODELO.md dele)
 3. **Reels Momentos** — bastidores e momentos marcantes na batida, com falas de impacto ✅
 4. **Reels na Batida** — fotos do antes e depois cortando na batida da música ✅
 5. **Caras e Bocas** — vídeos de expressões e sorriso, clima de luxo, cortes na batida ✅

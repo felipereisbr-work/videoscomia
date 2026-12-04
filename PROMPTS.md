@@ -16,10 +16,17 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 1 com as fotos e vídeos que
 
 **O que mandar:** o mesmo do modelo 1 + fotos/vídeos da vida do paciente (para a órbita).
 
+**Como sai:** legenda editorial (palavra-chave grande serifada) desde o início, sem headline. Nas enumerações de qualidades entra a escrita à mão, com a legenda pausada, um "toc" suave e a tela levemente escurecida.
+
 ```
 VideoClínica IA — modelo 2 (Reels História 2). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que estou mandando, cumprindo TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/02-reels-historia-2/MODELO.md:
+- legenda editorial do início ao fim, sem headline
+- escrita à mão nas enumerações, com a legenda pausada, um "toc" suave por item e a tela escurecendo um pouco
+- fala perfeita
+- nada de cena repetida
+- conferente no final
 ```
 
 ## Modelo 3 — Reels Momentos (✅ pronto)

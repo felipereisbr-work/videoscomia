@@ -4,6 +4,27 @@
 `<skill>/modelos/01-reels-historia/render.py`. Leia primeiro `modelos/01-reels-historia/MODELO.md`
 e siga tudo de lá. A diferença é que o plano ganha `efeitos` e `recap`:
 
+## REGRAS OBRIGATÓRIAS do modelo 2 (pedidas pelo Felipe; seguir sempre)
+1. **Todas as regras do modelo 1 valem.** Isso inclui:
+   - vídeo principal obrigatório
+   - fala perfeita, sem vícios, pausas nem recomeços
+   - b-roll casando com a fala
+   - nada de cena repetida nem take travando
+   - emoção só nas falas de resultado
+   - vida pessoal com prioridade
+   - ~20% dos takes em P&B
+   - card do perfil cortadinho no fim
+   - conferente no final
+2. **Legenda editorial** (`"legenda_estilo": "editorial"`): palavra-chave grande serifada creme e linhas finas brancas, ou uma linha só. Cada palavra sai do desfoque quando é falada.
+3. **Sem headline/manchete.** A legenda começa no início do vídeo.
+4. **Escrita à mão nas enumerações.** Quando a fala lista qualidades ou passos ("mais madura, mais forte, versão 2.0"; "evoluir, refinar, elevar"; "forte, elegante, profissional"):
+   - usar `escrita`, um item por linha, cada um escrito na hora em que é falado
+   - enquanto a escrita está na tela a **legenda para**, e volta depois
+   - a escrita entra no lugar do checklist, para não repetir
+   - usar de 3 a 5 vezes no vídeo, só onde couber
+5. **Som da escrita:** um "toc" suave e redondo (notinha de madeira) quando cada item começa a ser escrito, uma nota mais aguda a cada linha. **Nada de "tac" por letra.**
+6. **Tela escurece um pouco** (~22%, entrando e saindo suave) enquanto a escrita está na tela.
+
 | momento da fala | efeito (`efeitos` / `recap`) |
 |---|---|
 | quando a fala apresenta quem é o paciente | `orbita`: fotos e vídeos da vida dele girando em volta do dentista |
