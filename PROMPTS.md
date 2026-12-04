@@ -52,14 +52,13 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 
 **O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Fica bem melhor com: outra foto do antes, 2 ou 3 fotos do depois (uma de frente, uma de lado), vídeo do depois rindo e 2 a 4 vídeos curtos de bastidor com ação (câmera, sessão de fotos, procedimento).
 
-**Como sai:** montagem do antes na batida, bastidores em P&B, o depois revelado no drop, cortina de luz do antes pro depois, poses, bocas antes/depois e mosaico do depois com cartão por cima no final.
+**Como sai:** tela inicial com antes, depois e um vídeo da paciente na batida, bastidores em P&B, o depois revelado no drop, cortina de luz do antes pro depois, poses, bocas antes/depois e mosaico do depois com cartão por cima no final.
 
 ```
 VideoClínica IA — modelo 4 (Reels na Batida). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/04-reels-na-batida/MODELO.md:
-- depois em segredo até o drop
-- montagem do antes com pulinho e a boca em close girada em pé
+- tela inicial com um antes em foto, um depois em foto e um vídeo da paciente (se emocionando, no espelho ou sorrindo) + boca em close girada em pé
 - bastidores em P&B
 - drop no depois
 - cortina de luz revelando o depois

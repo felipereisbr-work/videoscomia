@@ -75,11 +75,8 @@ cD_FR = cell(dF); cD_34 = cell(d34) if d34 else (cell(extras[0]) if extras else 
 bast = []
 for b in cfg.get('bastidores', [])[:4]:
     bast.append(clipe(P(b['arquivo']), b.get('inicio', 0.5), int(6 * beat * FPS) + 30, size=(540, 960), gray=True))
-slow = clipe(P(cfg['bastidores'][0]['arquivo']), cfg['bastidores'][0].get('inicio', 0.5), int(2 * beat * FPS) + 20,
-             speed=0.35, size=(540, 960)) if cfg.get('bastidores') else None
-cel4 = slow if slow else pb(cA_M)                       # 4ª célula da montagem (só antes/bastidor: o depois é segredo até o drop)
 pbs = list(bast)
-for extra in [pb(cA_M), pb(cA_34), pb(cA_FR), pb(cA_FR.transpose(Image.FLIP_LEFT_RIGHT))]:   # menos de 4 bastidores: completa com o antes em P&B
+for extra in [pb(cA_34), pb(cA_M), pb(cA_FR), pb(cA_FR.transpose(Image.FLIP_LEFT_RIGHT))]:   # menos de 4 bastidores: completa com o antes em P&B
     if len(pbs) >= 4: break
     pbs.append(extra)
 
@@ -109,17 +106,39 @@ pick = lambda x, f: x[min(f, len(x) - 1)] if isinstance(x, list) else x
 
 segs = []
 def seg(a, b, fn): segs.append((a, b, fn))
-# 1) montagem do antes, uma célula por batida forte
-bu = [(0, [cA_FR]), (2, [cA_FR, cA_34]), (4, [cA_FR, cA_34, cA_M]), (6, [cA_FR, cA_34, cA_M, cel4])]
-for k, (a, cs) in enumerate(bu):
-    b = bu[k + 1][0] if k + 1 < len(bu) else 8
-    seg(B(a), B(b), lambda f, p, cs=cs, a=a: mosaic([pick(c, f + int((B(a) - B(6)) * FPS) if c is slow else f) for c in cs[:-1]] +
-                                                     [pop(pick(cs[-1], f + int((B(a) - B(6)) * FPS) if cs[-1] is slow else f), f / FPS)]))
-# 2) bastidores P&B entrando um por batida
-base4 = [cA_FR, cA_34, cA_M, cel4]
+# 1) TELA INICIAL (regra do Felipe): antes em foto + depois em foto + VÍDEO da paciente (se emocionando, no espelho,
+#    sorrindo, caras e bocas) + boca do antes em pé. Sem vídeo: só fotos (outra foto do depois no lugar).
+av = cfg.get('abertura_video')
+cD_FR0 = cell(dF)
+fotos_dep0 = [x for x in [d34] + extras if x]
+if av:
+    emo = clipe(P(av['arquivo']), av.get('inicio', 0.5), int(9 * beat * FPS) + 10, speed=av.get('vel', 1.0), size=(540, 960))
+    zz = av.get('zoom', 1.0)                         # aproxima na paciente: "zoom": 1.6, "centro": [x, y] (0 a 1 no quadro)
+    if zz > 1:
+        cx, cy = av.get('centro', [0.5, 0.45]); w2, h2 = 540 / zz, 960 / zz
+        l = min(max(0, cx * 540 - w2 / 2), 540 - w2); t_ = min(max(0, cy * 960 - h2 / 2), 960 - h2)
+        emo = [im.crop((int(l), int(t_), int(l + w2), int(t_ + h2))).resize((540, 960), Image.LANCZOS) for im in emo]
+else:
+    emo = cell(fotos_dep0[0]) if fotos_dep0 else cD_FR0.transpose(Image.FLIP_LEFT_RIGHT)
+ABRE = [cA_FR, cD_FR0, emo, cA_M]; ENT = [B(0), B(2), B(4), B(6)]
+def abertura(t, so=None):
+    cs = []
+    for i in range(4):
+        if t < ENT[i] or (so is not None and i not in so): cs.append(None); continue
+        im = ABRE[i]; idade = t - ENT[i]
+        if isinstance(im, list): im = im[min(int(idade * FPS), len(im) - 1)]
+        cs.append(pop(im, idade))
+    return cs
+seg(B(0), B(8), lambda f, p: mosaic(abertura(B(0) + f / FPS)))
+# 2) bastidores P&B entrando um por batida por cima da tela inicial (o vídeo continua rodando até ser coberto)
+ORD = [0, 1, 3, 2]                                   # o vídeo da paciente é o último a ser coberto
 for k in range(4):
-    cs = [pbs[i % len(pbs)] if i <= k else base4[i] for i in range(4)]
-    seg(B(8 + k), B(9 + k) if k < 3 else B(12), lambda f, p, cs=cs: mosaic([pick(c, f + 10) for c in cs]))
+    a_ = B(8 + k); b_ = B(9 + k) if k < 3 else B(12)
+    def fn(f, p, k=k, a_=a_):
+        cs = abertura(a_ + f / FPS)
+        for j in range(k + 1): cs[ORD[j]] = pick(pbs[j % len(pbs)], f + 10)
+        return mosaic(cs)
+    seg(a_, b_, fn)
 # 3) antes em tela cheia, zoom lento até o drop
 fA = full(aF); seg(B(12), B(14), lambda f, p: push(fA, p, 0.06))
 # 4) DROP: depois em tela cheia (vídeo em câmera lenta ou foto com zoom)

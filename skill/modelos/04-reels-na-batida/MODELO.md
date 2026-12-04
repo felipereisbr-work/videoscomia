@@ -5,11 +5,11 @@ A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 
 
 ## REGRAS OBRIGATÓRIAS
 
-### Estrutura aprovada pelo Felipe (é o que o script monta — o depois fica em SEGREDO até o drop)
+### Estrutura aprovada pelo Felipe (é o que o script monta)
 | batidas | parte |
 |---|---|
-| 0–8 | **montagem do antes** em 4 quadrinhos, cada um entrando com um pulinho: antes de frente → outra foto do antes → boca do antes em close girada em pé → bastidor em movimento (câmera, sessão de fotos) |
-| 8–12 | bastidores em P&B entrando um por batida nos quadrinhos (se faltar bastidor, completa com o antes em P&B) |
+| 0–8 | **TELA INICIAL** em 4 quadrinhos, cada um entrando com um pulinho: **antes em foto → depois em foto → VÍDEO da paciente** (`abertura_video`) **→ boca do antes em close girada em pé** |
+| 8–12 | bastidores em P&B entrando um por batida por cima dos quadrinhos; o vídeo da paciente é o último a ser coberto (se faltar bastidor, completa com o antes em P&B) |
 | 12–14 | antes em tela cheia, zoom lento |
 | 14–18 | **DROP:** o depois em cor (vídeo rindo em câmera lenta, se tiver) |
 | 18–22 | **cortina:** o antes em tela cheia e uma linha de luz passa revelando o depois, no mesmo enquadramento |
@@ -19,7 +19,12 @@ A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 
 | 30–fim | **mosaico do depois** montando na meia batida → **cartão do depois** por cima (foto menor no centro) → apaga pro preto |
 
 ### Regras do Felipe
-- **Não revelar o depois antes do drop.** A grade com antes e depois desde o começo, com alternância antes/depois em P&B e cor (versão "estilo das referências"), foi testada e **reprovada**.
+- **A TELA INICIAL TEM QUE TER: um antes em foto, um depois em foto e pelo menos UM VÍDEO da paciente.** Nunca só o antes.
+  - Ordem de preferência do vídeo: ela se emocionando (revelação, choro, risada), se olhando no espelho, ou, se não tiver, um vídeo de sorriso (sorrindo, caras e bocas).
+  - Use `abertura_video` com `zoom` e `centro` para aproximar nela quando o vídeo é aberto.
+  - O vídeo da abertura tem que ser um momento diferente do vídeo do drop.
+  - Sem nenhum vídeo da paciente: só fotos (outra foto do depois no lugar).
+- A versão com grade antes/depois e alternância antes P&B / depois cor na mesma pose ("estilo das referências") foi testada e **reprovada**.
 - **Nunca antes e depois de rosto inteiro em tela dividida ao meio.**
 - **Montagem sem take parado** (a dentista em pé com a mão na boca da paciente) **e sem rosto ampliado ou cortado.**
 - Não repetir momento: o vídeo do depois entra só no drop. As poses usam as fotos.
@@ -52,6 +57,7 @@ Outros padrões das referências (só usar se o Felipe pedir):
 | `depois_lado` | depois de 3/4 ou de lado | opcional |
 | `antes_boca` / `depois_boca` | close só da boca, **horizontal**, boca inteira com margem e as duas na mesma escala | recomendado. Se não vier, recorte da foto de frente com a malha (`ia.malha`, pontos 61/291/0/17, largura = 1,75 x a boca, proporção 16:9) |
 | `depois_extra` | outras fotos do depois. A **1ª, de frente**, vira o cartão do final | opcional |
+| `abertura_video` | `{"arquivo": ..., "inicio": s, "zoom": 1.6, "centro": [x, y]}`: vídeo da paciente se emocionando / no espelho / sorrindo para a TELA INICIAL (momento diferente do drop) | **obrigatório se existir vídeo da paciente** |
 | `depois_video` | `{"arquivo": ..., "inicio": s}` vídeo do depois sorrindo/rindo | opcional, deixa o drop bem melhor |
 | `bastidores` | lista `[{"arquivo": ..., "inicio": s}]`, até 4 vídeos **com ação** (câmera, sessão de fotos, procedimento, consultório); viram P&B | opcional |
 | `musica` | caminho da música | **obrigatório** |
