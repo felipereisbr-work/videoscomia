@@ -96,18 +96,20 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 na subcategoria FRAMES (fr
 
 ## Modelo 5 — Caras e Bocas (✅ aprovado com material real)
 
-**O que mandar:** vídeos do depois rindo/sorrindo (momentos diferentes), 1 vídeo ou foto do antes, close da boca do antes (vídeo ou foto) e 2 a 3 fotos REAIS do depois.
+**O que mandar:** um vídeo de emoção (reação ou consulta), vídeos do depois rindo/sorrindo (momentos diferentes), 1 vídeo ou foto do antes, close da boca do antes (vídeo ou foto) e 2 a 3 fotos REAIS do depois.
 
-**Como sai:** takes longos de sorriso, close da boca em vídeo, antes em P&B com travadinha, flash quente, bocas antes/depois empilhadas e final devagar no maior sorriso.
+**Como sai:** abertura P&B na emoção, rajada de caras e bocas, takes longos de sorriso, close da boca em vídeo, antes P&B com brilhos, dupla exposição com câmera lenta, flash laranja nas bocas empilhadas e final devagar no maior sorriso.
 
 ```
 VideoClínica IA — modelo 5 (Caras e Bocas). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando. Cumpra TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/05-caras-e-bocas/MODELO.md:
-- takes longos (~2 a 3 s), abrindo no depois
+- abertura P&B na emoção e rajada de caras e bocas
+- takes longos do depois
 - close da boca em vídeo
-- antes em P&B com travadinha
-- flash quente só na volta pra cor
+- antes em P&B com travadinha e brilhos
+- dupla exposição com câmera lenta na volta pra cor
+- flash laranja nas bocas
 - momentos diferentes do depois
 - bocas antes/depois empilhadas (nunca rosto inteiro lado a lado)
 - final devagar na foto ampliada do maior sorriso

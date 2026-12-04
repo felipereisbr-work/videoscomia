@@ -4,18 +4,20 @@ Vídeos de sorriso, risada e caras e bocas do depois, em **takes longos e elegan
 Exemplo aprovado: Lethicia. Referências do Felipe: Rayssa, Rosana e Ana Paula ("C&B").
 
 ## REGRAS OBRIGATÓRIAS (padrões das 3 referências + regras do Felipe)
-1. **Takes longos (~2 a 3 s cada)**, cortando na batida. É um vídeo elegante, não uma rajada. Só a "travadinha" do antes é picotada.
-2. **Abre com o depois bem impactante:** um vídeo dela rindo/sorrindo, em cor.
-3. **Close da boca em vídeo** (`depois_boca_video`): a boca inteira, com os dois cantos e margem, recortada do vídeo em 4K (Ana Paula, Rosana).
-4. **Respiro do antes em P&B com "travadinha"**: o quadro segura ~0,17 s, como a Rosana. Entram um vídeo do antes e o **close da boca do antes** (vídeo de preferência, como a Ana Paula).
-5. **Flash quente na volta pra cor.** É o único flash do vídeo.
-6. **Mais momentos do depois** em cor. Cada um tem que ser um **momento diferente**: outra pose, outro fundo, outro ângulo. Nunca o mesmo momento duas vezes.
-7. **Bocas antes/depois uma em cima da outra** (Rosana): o depois em cima, o antes embaixo, a boca inteira nas duas, em cor. Use uma foto nítida da boca do antes (`bocas_antes`), onde dê pra ver bem a diferença.
-8. **Final (regra 10):** a foto AMPLIADA do maior sorriso, devagar (~3,4 s). O script escolhe sozinho entre as `depois_fotos`.
-9. **Nunca rosto inteiro do antes e do depois lado a lado.** A comparação é só pelas bocas empilhadas.
-10. **Sem texto, sem legenda.** Música da pasta "caras e bocas" (sem propaganda).
-11. Foco sempre no sorriso. Nada de trecho com close só no olho.
-12. **Fotos do depois têm que ser REAIS** (câmera ou frame do vídeo). **Nunca use imagem gerada ou "tratada" por IA** (ChatGPT etc.) como resultado do paciente: mostra um resultado que não existe.
+**Versão com poucos efeitos foi REPROVADA. O Caras e Bocas tem que ter TODOS os efeitos abaixo.**
+1. **Abertura em P&B no momento de emoção** (`abertura_pb`): reação, consulta, mãos no rosto (Rayssa).
+2. **Rajada de caras e bocas** (`rajada`): 3 ou 4 momentos rápidos do depois, meia batida cada, em cor (Rayssa).
+3. **Depois impactante**, um take longo (~2 a 3 s) rindo.
+4. **Close da boca em vídeo** (`depois_boca_video`): a boca inteira, recortada do 4K (Rosana, Ana Paula).
+5. **Antes em P&B com "travadinha" e BRILHOS**: riscos de luz diagonais e estrelinhas piscando por cima (Rosana).
+6. **Dupla exposição na volta pra cor**: o P&B fica de fantasma por cima do depois e some em ~0,45 s, e o depois entra em **câmera lenta** (Rosana).
+7. **Boca do antes em P&B** com travadinha e brilhos (Ana Paula).
+8. **Mais momentos do depois** em cor, cada um num momento diferente (outra pose, outro fundo).
+9. **Flash LARANJA quente** entrando nas **bocas empilhadas**: o depois em cima e o antes embaixo, as duas em cor (Rosana).
+10. **Final (regra 10):** a foto AMPLIADA do maior sorriso, devagar (~3,4 s).
+11. Nunca rosto inteiro do antes e do depois lado a lado. Sem texto. Foco no sorriso, nunca close só de olho.
+12. **Fotos do depois têm que ser REAIS.** Nunca use imagem gerada ou "tratada" por IA (ChatGPT etc.) como resultado do paciente.
+13. Música da pasta "caras e bocas", sem propaganda. 18 a 25 s.
 
 ### Padrões de cada referência (para variar)
 - **Rayssa C&B (26 s):** abre em P&B com a reação (mãos no rosto), tem uma rajada de 3 sorrisos rápidos, depois takes longos de risada (de perto, de perfil, de frente), um take em P&B no meio e termina no abraço em P&B.
@@ -25,12 +27,15 @@ Exemplo aprovado: Lethicia. Referências do Felipe: Rayssa, Rosana e Ana Paula (
 ## Ordem que o script monta
 | take | o que é |
 |---|---|
-| 1 | depois em vídeo (impacto) |
-| 2 | close da boca do depois em vídeo |
-| 3 | antes P&B com travadinha (vídeo ou foto) |
-| 4 | boca do antes P&B com travadinha |
-| 5–6 | **flash quente** + outros momentos do depois em cor |
-| 7 | bocas empilhadas: depois em cima, antes embaixo |
+| 1 | abertura P&B (emoção) |
+| 2 | rajada de caras e bocas em cor |
+| 3 | depois impactante |
+| 4 | close da boca do depois em vídeo |
+| 5 | antes P&B com travadinha e brilhos |
+| 6 | dupla exposição → depois em câmera lenta |
+| 7 | boca do antes P&B com brilhos |
+| 8 | outro momento do depois |
+| 9 | flash laranja → bocas empilhadas |
 | fim | foto ampliada do maior sorriso, devagar |
 
 ## Material
@@ -38,6 +43,8 @@ Exemplo aprovado: Lethicia. Referências do Felipe: Rayssa, Rosana e Ana Paula (
 |---|---|---|
 | `depois_videos` | 2 a 4 momentos DIFERENTES do depois `[{"arquivo":..., "inicio": s}]`. Pode ser o mesmo vídeo em momentos diferentes. Sem `inicio`, o medidor de sorriso escolhe. | **obrigatório** |
 | `depois_boca_video` | `{"arquivo":..., "inicio": s}`: momento com a boca bem aberta, que vira o close da boca | recomendado |
+| `abertura_pb` | `{"arquivo":..., "inicio": s}`: momento de emoção (reação, consulta) | recomendado |
+| `rajada` | 3 ou 4 momentos rápidos do depois `[{"arquivo":..., "inicio": s}]` | recomendado |
 | `antes` | vídeo ou foto do antes (vira P&B) | **obrigatório** |
 | `antes_boca` | close da boca do antes, vídeo de preferência | recomendado |
 | `bocas_antes` | foto nítida da boca do antes para as bocas empilhadas | recomendado |
