@@ -48,7 +48,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 - conferente no final
 ```
 
-## Modelo 4 — Reels na Batida (✅ pronto)
+## Modelo 4 — Reels na Batida MOSAICO (✅ pronto)
 
 **O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Fica bem melhor com: outra foto do antes, 2 ou 3 fotos do depois (uma de frente, uma de lado), vídeo do depois rindo e 2 a 4 vídeos curtos de bastidor com ação (câmera, sessão de fotos, procedimento).
 
@@ -68,6 +68,26 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que
 - nunca rosto inteiro lado a lado
 - montagem sem take parado nem rosto ampliado
 - sorriso sempre inteiro
+- conferente no final
+```
+
+
+### Modelo 4 FRAMES — Na Batida Frames (✅ pronto)
+
+**O que mandar:** o mesmo do modelo 4. Fica melhor com 2 vídeos de bastidor com ação, o vídeo do depois rindo e 2 ou 3 fotos do depois.
+
+**Como sai:** tela cheia, um quadro por vez, alternando preto e branco (antes/bastidor) e cor (depois) a cada ~2 s na batida, e terminando devagar no maior sorriso.
+
+```
+VideoClínica IA — modelo 4 FRAMES (Reels na Batida — Frames). Antes de tudo, rode no terminal:
+rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 na subcategoria FRAMES (frames.py) com as fotos e vídeos que estou mandando, cumprindo os "Padrões da Na Batida FRAMES" de /tmp/vc/skill/modelos/04-reels-na-batida/MODELO.md:
+- tela cheia, um quadro por vez
+- P&B (antes/bastidor) ↔ COR (depois), ~2 s cada, corte seco na batida
+- pares na mesma pose
+- zoom lento
+- close da boca inteira
+- final devagar na foto ampliada do maior sorriso
 - conferente no final
 ```
 

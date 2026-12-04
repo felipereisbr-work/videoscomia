@@ -1,0 +1,10 @@
+VideoClínica IA — modelo 4 FRAMES (Reels na Batida — Frames). Antes de tudo, rode no terminal:
+rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 na subcategoria FRAMES (frames.py) com as fotos e vídeos que estou mandando, cumprindo os "Padrões da Na Batida FRAMES" de /tmp/vc/skill/modelos/04-reels-na-batida/MODELO.md:
+- tela cheia, um quadro por vez
+- P&B (antes/bastidor) ↔ COR (depois), ~2 s cada, corte seco na batida
+- pares na mesma pose
+- zoom lento
+- close da boca inteira
+- final devagar na foto ampliada do maior sorriso
+- conferente no final

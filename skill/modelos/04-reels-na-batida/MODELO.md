@@ -3,6 +3,60 @@
 Fotos (e vídeos, se tiver) do antes e depois do mesmo paciente, cortando na batida da música.
 A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 s, conforme o ritmo da faixa.
 
+## SUBCATEGORIAS do Reels na Batida
+| subcategoria | script | como é | referências |
+|---|---|---|---|
+| **Na Batida MOSAICO** (padrão) | `render.py` | quadradinhos 2x2 na tela inicial, bastidores em P&B nos quadros, drop no depois, cortina, bocas, mosaico final | Jaquelina, Ana Cristina, Ana Paula |
+| **Na Batida FRAMES** | `frames.py` | tela cheia o tempo todo, **um quadro por vez**, alternando **P&B** (antes/bastidor) e **COR** (depois), ~2 s cada, na mesma pose | Ana Carolina, Lethicia, Rosana |
+
+O aluno escolhe a subcategoria: "modelo 4 mosaico" ou "modelo 4 frames". Se ele não disser, use a MOSAICO.
+
+### Padrões da Na Batida FRAMES (Ana Carolina, Lethicia, Rosana) — seguir todos
+1. **Tela cheia o tempo todo.** Um quadro por vez, sem quadradinhos, sem tela dividida e sem cartão.
+2. **Alternância P&B ↔ COR:** quadro P&B (antes ou bastidor), depois quadro COR (o depois). O P&B é sempre o "antes da transformação" e a COR é sempre o resultado.
+3. **~2 s por quadro** (múltiplo exato da batida), com o 1º quadro um pouco mais curto (~1,5 s). **Corte seco na batida.** Nada de flash, fusão ou linha de luz.
+4. **Mesma pose nos pares:** antes de frente → depois de frente, boca do antes → boca do depois, 3/4 → 3/4.
+5. **Zoom bem lento** em cada quadro, foto ou vídeo.
+6. **O que entra em P&B:** a foto do antes, a boca do antes e bastidores com ação (câmera da sessão de fotos, consultório, procedimento, a paciente na cadeira).
+7. **O que entra em COR:** fotos do depois, o vídeo do depois rindo, selfie do depois e a boca do depois.
+8. **Close da boca em tela cheia:** a boca inteira, com os dois cantos e margem, centralizada, com um pouco de nariz e queixo.
+9. **Final (regra 10):** a foto AMPLIADA do maior sorriso, devagar (~3,4 s), com imagem e música saindo juntas.
+10. **Sem texto, logo ou legenda.** 12 a 18 s.
+
+Ordem que o `frames.py` monta sozinho (se não vier `"sequencia"`):
+1. bastidor P&B
+2. depois de frente
+3. antes de frente P&B
+4. vídeo do depois
+5. bastidor P&B
+6. foto do depois
+7. boca do antes P&B
+8. boca do depois
+9. **final no maior sorriso**
+
+Se a música for curta, o script tira quadros soltos e mantém os pares.
+
+### Mix de atendimento (referência de bastidores, para usar dentro das duas)
+- Rajada de bastidores em P&B bem rápida, de 0,1 a 0,8 s cada: procedimento, câmera, consultório, a dentista atendendo.
+- Título escrito à mão sobre textura de madeira ("sorriso de...").
+- Foto dentro de uma moldura em arco, com o resto da tela escuro.
+
+## Músicas das referências (na pasta `musicas/04-reels-na-batida`)
+| arquivo | duração | de qual referência |
+|---|---|---|
+| `17-nabatida-ref-anacristina.mp3` | 16,0 s | mosaico (tem um "lá lá lá" cantado) |
+| `18-nabatida-ref-anapaula.mp3` | 7,3 s | mosaico curtinho |
+| `19-nabatida-ref-anacarolina.mp3` | 11,9 s | frames |
+| `20-nabatida-ref-jaquelina.mp3` | 16,6 s | mosaico |
+| `21-nabatida-ref-lethicia.mp3` | 14,7 s | frames |
+| `22-nabatida-ref-mixatendimento.mp3` | 6,7 s | bastidores rápidos |
+| `23-nabatida-ref-rosana.mp3` | 15,7 s | frames |
+
+Essas faixas são curtas (7 a 17 s). Para a FRAMES, rode `musica.py "na batida" --duracao 12`, e elas entram na rodada. A MOSAICO precisa de ~33 batidas: use as faixas longas (o padrão de 25 s do `musica.py` já filtra).
+
+
+# Na Batida MOSAICO (render.py)
+
 ## REGRAS OBRIGATÓRIAS
 
 ### Estrutura aprovada pelo Felipe (é o que o script monta)
@@ -28,7 +82,7 @@ A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 
   - Use `abertura_video` com `zoom` e `centro` para aproximar nela quando o vídeo é aberto.
   - O vídeo da abertura tem que ser um momento diferente do vídeo do drop.
   - Sem nenhum vídeo da paciente: só fotos (outra foto do depois no lugar).
-- A versão com grade antes/depois e alternância antes P&B / depois cor na mesma pose ("estilo das referências") foi testada e **reprovada**.
+- Na MOSAICO, misturar a grade com a alternância antes P&B / depois cor foi testado e **reprovado**. A alternância é a subcategoria **FRAMES** (`frames.py`), separada.
 - **Nunca antes e depois de rosto inteiro em tela dividida ao meio.**
 - **Montagem sem take parado** (a dentista em pé com a mão na boca da paciente) **e sem rosto ampliado ou cortado.**
 - Não repetir momento: o vídeo do depois entra só no drop. As poses usam as fotos.
@@ -81,6 +135,9 @@ Não peça os opcionais. No máximo diga uma vez: "se tiver vídeo do paciente s
 Para ver os quadros: `ffmpeg -ss <s> -i video -frames:v 1 q.jpg`.
 
 ## Rodar
+**FRAMES:** `python3 <skill>/modelos/04-reels-na-batida/frames.py material.json /mnt/user-data/outputs/Na_Batida_Frames.mp4`. Usa o mesmo material.json.
+
+**MOSAICO:**
 ```bash
 cd <pasta com o material>
 python3 <skill>/lib/musica.py "na batida"          # pega "caminho"
