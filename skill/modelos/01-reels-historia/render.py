@@ -270,6 +270,8 @@ def frame(t):
     if REC is not None and any(e.get('t0', 0) <= t < e.get('t1', DUR) and e['tipo'] in ('texto_atras', 'moldura', 'adesivo', 'lupa', 'orbita') for e in EF):
         G['_mk']['m'] = mascara_estavel(f, G['_mk'].get('m')); mask = G['_mk']['m']
     f = frame_antes_mascara(t, f, mask); f = aplica(f, t, mask)
+    esc_ = max([P(t, e['de'], e['de'] + 0.25) * (1 - P(t, e['ate'] - 0.2, e['ate'])) for e in ESC if e['de'] <= t < e['ate']] or [0])
+    if esc_ > 0: f = f * (1 - cfg.get('escurecer_escrita', 0.22) * esc_)   # tela escurece um pouco enquanto a mão escreve
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     for e in ESC:
         if e['de'] <= t < e['ate']:
@@ -305,17 +307,15 @@ def audio(path):
         raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-i', cfg['musica'], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
         mus = np.frombuffer(raw, np.float32).copy(); mus = np.tile(mus, int(len(out) / max(1, len(mus))) + 1)[:len(out)]
         mus *= 0.10 / max(1e-6, rms(mus)) * rms(out[out != 0]) ; out += mus * 0.9
-    if cfg.get('som_escrita', True) and ESC:             # "tac, tac": um toquezinho a cada letra que a mão escreve
-        rng = np.random.default_rng(5); n = int(0.022 * SR); tt = np.arange(n) / SR; ref_ = rms(out[out != 0])
+    if cfg.get('som_escrita', True) and ESC:             # um "toc" suave e redondinho quando cada item começa a ser escrito (sobe uma nota por linha)
+        n = int(0.16 * SR); tt = np.arange(n) / SR; ref_ = rms(out[out != 0]); NOTAS = [880.0, 987.8, 1174.7, 1318.5]
         for e in ESC:
-            s_ = e['texto']; dur_ = max(0.3, len(s_) / 16)
-            for k, c in enumerate(s_):
-                if c == ' ': continue
-                t_ = e['de'] + k / len(s_) * dur_; o = int(t_ * SR)
-                if o + n >= len(out): continue
-                nz = np.diff(rng.standard_normal(n + 1)).astype(np.float32) * np.exp(-tt / 0.0035)
-                tk = (nz * 0.6 + np.sin(2 * np.pi * rng.uniform(1700, 2300) * tt) * np.exp(-tt / 0.006)) * rng.uniform(0.75, 1.0)
-                out[o:o + n] += tk.astype(np.float32) * ref_ * 0.9
+            o = int(e['de'] * SR)
+            if o + n >= len(out): continue
+            f0 = NOTAS[min(e.get('linha', 0), 3)]; fase = 2 * np.pi * np.cumsum(f0 * (1 + 0.25 * np.exp(-tt / 0.012))) / SR
+            env = np.minimum(1, tt / 0.003) * np.exp(-tt / 0.045)
+            tk = (np.sin(fase) + 0.25 * np.sin(2 * fase) + 0.08 * np.sin(3.9 * fase)) * env
+            out[o:o + n] += tk.astype(np.float32) * ref_ * 0.55
     out = out[:int(DUR * SR)]; out[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))
     open(path, 'wb').write(np.clip(out, -1, 1).astype(np.float32).tobytes()); return SR
 

@@ -7,7 +7,7 @@ e siga tudo de lá. A diferença é que o plano ganha `efeitos` e `recap`:
 | momento da fala | efeito (`efeitos` / `recap`) |
 |---|---|
 | quando a fala apresenta quem é o paciente | `orbita`: fotos e vídeos da vida dele girando em volta do dentista |
-| quando a fala enumera o que o paciente queria | `escrita` à mão, item por item, com o "tac" (veja abaixo); ou `checklist` em pílulas |
+| quando a fala enumera o que o paciente queria | `escrita` à mão, item por item, com o "toc" (veja abaixo); ou `checklist` em pílulas |
 | palavra forte de virada (ex.: "naturalidade") | `texto_atras`: a palavra gigante atrás da cabeça do dentista |
 | antes do print do Instagram | `recap`: a jornada rebobinando (espelho → depois → planejamento → bastidores → antes), 1 a 2 s |
 
@@ -41,7 +41,8 @@ Como funciona:
 - Cada item é uma linha (`"linha": 0, 1, 2`) e começa a ser escrito na hora em que é falado (`"de"`, em segundos da narração).
 - Todos os itens saem juntos no `"ate"`, logo antes da próxima frase.
 - Enquanto a escrita está na tela a legenda para, e volta depois.
-- Cada letra escrita faz um "tac" baixinho (desligue com `"som_escrita": false`).
+- Cada item faz um "toc" suave e redondo quando começa a ser escrito, uma nota mais aguda a cada linha (desligue com `"som_escrita": false`).
+- A tela escurece um pouquinho (22%) enquanto a escrita está na tela (`"escurecer_escrita": 0.22`; use 0 para desligar).
 - Use de 3 a 5 vezes no vídeo, só onde couber. Fala corrida continua com legenda.
 
 ```json
