@@ -36,7 +36,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que
 ```
 VideoClínica IA — modelo 3 (Reels Momentos). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que estou mandando. REGRA: o vídeo começa SEMPRE pelo momento de mais emoção (revelação, risos, falas emocionadas, surpresa, abraço).
 ```
 
 ## Modelo 4 — Reels na Batida (✅ pronto)
