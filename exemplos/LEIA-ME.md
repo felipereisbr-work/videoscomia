@@ -3,16 +3,21 @@
 Um vídeo final aprovado por modelo e por efeito. A skill mostra o link de cada um no "menu".
 
 ## modelos/
-| arquivo | modelo |
-|---|---|
-| 01-reels-historia.mp4 | Reels História |
-| 02-reels-historia-2.mp4 | Reels História 2 |
-| 03-reels-momentos.mp4 | Reels Momentos |
-| 04-reels-na-batida.mp4 | Reels na Batida |
-| 05-caras-e-bocas.mp4 | Reels Caras e Bocas |
-| 06-reels-planejamento.mp4 | Reels Planejamento |
-| 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico |
-| 08-reels-carrossel.mp4 | Reels Carrossel |
+Os exemplos ✅ foram feitos com material real e aprovados pelo Felipe. São o padrão a copiar: siga as REGRAS OBRIGATÓRIAS do MODELO.md de cada um.
+
+| arquivo | modelo | paciente |
+|---|---|---|
+| 01-reels-historia.mp4 | Reels História ✅ | Rayssa |
+| 02-reels-historia-2.mp4 | Reels História 2 ✅ (legenda editorial + escrita à mão) | Rayssa |
+| 03-reels-momentos.mp4 | Reels Momentos ✅ | Rayssa |
+| 04-reels-na-batida.mp4 | Reels na Batida MOSAICO ✅ | Rayssa |
+| 04-reels-na-batida-frames.mp4 | Reels na Batida FRAMES ✅ | Rayssa |
+| 05-caras-e-bocas.mp4 | Caras e Bocas ✅ (todos os efeitos das referências) | Lethicia |
+| 06-reels-planejamento.mp4 | Reels Planejamento ✅ | Rayssa |
+| 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico (teste) | — |
+| 08-reels-carrossel.mp4 | Reels Carrossel (teste) | — |
+| 09-atendimento-3-telas.mp4 | Atendimento 3 Telas (teste) | — |
+| 10-mosaico-de-resultados.mp4 | Mosaico de Resultados (teste) | — |
 
 ## efeitos/
 - 01-scanner-vertical.mp4
