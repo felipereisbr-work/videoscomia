@@ -2,7 +2,10 @@
 
 Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
 
-## Modelo 1 — Reels História (✅ pronto)
+Regras que valem pra todos: fala perfeita, nada de cena repetida, sorriso sempre inteiro e conferente no final. Também vale a **regra 10**: o vídeo termina devagar na foto ampliada do maior sorriso (nos modelos 1 e 2 o final é o card do perfil).
+Aprovados com material real (paciente Rayssa): modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6.
+
+## Modelo 1 — Reels História (✅ aprovado com material real)
 
 **O que mandar:** o **vídeo principal da história** (você sozinho, olhando pra câmera, contando a história do paciente do começo ao fim, de 40 s a 1min30, sem edição), fotos de antes e depois do rosto e o print do seu Instagram. Se tiver: vídeo do paciente falando, bastidores, clínica, sessão de fotos, momentos de vida.
 
@@ -12,7 +15,7 @@ rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://githu
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 1 com as fotos e vídeos que estou mandando.
 ```
 
-## Modelo 2 — Reels História 2 (✅ pronto)
+## Modelo 2 — Reels História 2 (✅ aprovado com material real)
 
 **O que mandar:** o mesmo do modelo 1 + fotos/vídeos da vida do paciente (para a órbita).
 
@@ -29,7 +32,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que
 - conferente no final
 ```
 
-## Modelo 3 — Reels Momentos (✅ pronto)
+## Modelo 3 — Reels Momentos (✅ aprovado com material real)
 
 **O que mandar:** o vídeo da revelação/reação do paciente COM SOM (tirando a mão da boca, primeira vez no espelho, falas e abraço), vídeos curtos de bastidor (sessão de fotos, câmera, procedimento), fotos de estúdio do depois e a foto do antes.
 
@@ -48,7 +51,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 - conferente no final
 ```
 
-## Modelo 4 — Reels na Batida MOSAICO (✅ pronto)
+## Modelo 4 — Reels na Batida MOSAICO (✅ aprovado com material real)
 
 **O que mandar:** no mínimo 2 fotos: antes e depois de frente, sorrindo. Fica bem melhor com: outra foto do antes, 2 ou 3 fotos do depois (uma de frente, uma de lado), vídeo do depois rindo e 2 a 4 vídeos curtos de bastidor com ação (câmera, sessão de fotos, procedimento).
 
@@ -72,7 +75,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que
 ```
 
 
-### Modelo 4 FRAMES — Na Batida Frames (✅ pronto)
+### Modelo 4 FRAMES — Na Batida Frames (✅ aprovado com material real)
 
 **O que mandar:** o mesmo do modelo 4. Fica melhor com 2 vídeos de bastidor com ação, o vídeo do depois rindo e 2 ou 3 fotos do depois.
 
@@ -101,9 +104,11 @@ rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://githu
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que estou mandando.
 ```
 
-## Modelo 6 — Reels Planejamento (✅ pronto)
+## Modelo 6 — Reels Planejamento (✅ aprovado com material real)
 
-**O que mandar:** fotos OFICIAIS de antes e depois de frente, sorrindo. Opcional: outras fotos oficiais do depois ou um vídeo do depois.
+**O que mandar:** fotos OFICIAIS de antes e depois de frente, sorrindo. Recomendado: 2 ou 3 outras fotos oficiais do depois (risada, 3/4).
+
+**Como sai:** guias faciais e mapeamento dente a dente sobre o antes, o desenho dourado do novo sorriso, o drop no depois, antes/planejamento/depois empilhados, poses e final devagar na foto ampliada do maior sorriso.
 
 ```
 VideoClínica IA — modelo 6 (Reels Planejamento). Antes de tudo, rode no terminal:
