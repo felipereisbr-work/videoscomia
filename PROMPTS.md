@@ -31,12 +31,21 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que
 
 ## Modelo 3 — Reels Momentos (✅ pronto)
 
-**O que mandar:** vídeos dos bastidores e momentos do paciente (reação no espelho, risadas, sessão de fotos), fotos do depois, foto do antes e o logo da clínica.
+**O que mandar:** o vídeo da revelação/reação do paciente COM SOM (tirando a mão da boca, primeira vez no espelho, falas e abraço), vídeos curtos de bastidor (sessão de fotos, câmera, procedimento), fotos de estúdio do depois e a foto do antes.
+
+**Como sai:** abre no momento de mais emoção em P&B, rajadas de bastidores, falas do paciente em cor com legenda pequena, voz sobre o antes em P&B, abraço em P&B e final no sorriso. Só corte seco.
 
 ```
 VideoClínica IA — modelo 3 (Reels Momentos). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que estou mandando. REGRA: o vídeo começa SEMPRE pelo momento de mais emoção (revelação, risos, falas emocionadas, surpresa, abraço).
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que estou mandando, cumprindo TODAS as "REGRAS OBRIGATÓRIAS" de /tmp/vc/skill/modelos/03-reels-momentos/MODELO.md:
+- abrir SEMPRE no momento de mais emoção, em P&B
+- rajada de bastidores curtinha, falas em cor, voz sobre o antes em P&B, abraço em P&B, final no sorriso sem logo
+- só corte seco: sem flash, sem luz vazando, sem zoom de soco, sem tela dividida, sem antes e depois de rosto lado a lado
+- fala perfeita e NUNCA cortada antes da hora: cada frase até o fim da última palavra
+- takes com tempo, sem cena repetida
+- música sem propaganda
+- conferente no final
 ```
 
 ## Modelo 4 — Reels na Batida (✅ pronto)

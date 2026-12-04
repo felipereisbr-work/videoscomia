@@ -106,6 +106,8 @@ def main():
         cand = [(p, None) for p in arquivos_git(d, pasta)]
     else:
         cand = arquivos_api(pasta)
+    BLOQUEADAS = {('03-reels-momentos', '12-momentos.mp3')}           # têm propaganda/locução (marca d'água falada): nunca usar
+    cand = [c for c in cand if (pasta, os.path.basename(c[0])) not in BLOQUEADAS]
     if not cand: sys.exit(json.dumps({'erro': f'pasta musicas/{pasta} está vazia'}, ensure_ascii=False))
     if d and minimo:                                   # só entram na rodada as faixas com a duração mínima
         longas = [c for c in cand if duracao(c[0]) >= minimo]
