@@ -84,7 +84,10 @@ dv = cfg.get('depois_video')
 n_drop = int((B(18) - B(14)) * FPS) + 2
 drop = clipe(P(dv['arquivo']), dv.get('inicio', 0.5), n_drop, speed=0.5) if dv else None
 poses = []
-if dv:
+fotos_dep = [x for x in [d34] + extras if x]
+if fotos_dep:                                          # poses com as FOTOS do depois: o vídeo já foi usado no drop (não repetir o momento)
+    poses = [full(fotos_dep[k % len(fotos_dep)]) for k in range(2)]
+elif dv:
     vi = info(P(dv['arquivo']))['dur']; s0 = dv.get('inicio', 0.5) + (B(18) - B(14)) * 0.5 + 0.3
     for k in range(2):
         ss = s0 + k * 1.2 if s0 + k * 1.2 < vi - 1 else max(0, vi - 1.5 - k)
@@ -118,12 +121,17 @@ fA = full(aF); seg(B(12), B(14), lambda f, p: push(fA, p, 0.06))
 # 4) DROP: depois em tela cheia (vídeo em câmera lenta ou foto com zoom)
 fD = full(dF)
 seg(B(14), B(18), (lambda f, p: push(drop[f], p, 0.03)) if drop else (lambda f, p: push(fD, p, 0.06)))
-# 5) antes | depois lado a lado (rosto inteiro, olhos alinhados)
-spA = enquadra(aF[0], aF[1], 540, H, 900, 300); spD = enquadra(dF[0], dF[1], 540, H, 900, 300)
-def split(f, p):
-    c = Image.new('RGB', (W, H)); c.paste(push(spA, p, 0.03), (0, 0)); c.paste(push(spD, p, 0.03), (540, 0))
-    c.paste(Image.new('RGB', (4, H), (255, 255, 255)), (538, 0)); return c
-seg(B(18), B(22), split)
+# 5) cortina: o antes em tela cheia e uma linha de luz passa revelando o depois (mesmo enquadramento, olhos alinhados)
+#    NUNCA rosto inteiro do antes e do depois lado a lado (não fica bonito — regra do Felipe)
+fA2 = np.asarray(full(aF), np.float32); fD2 = np.asarray(full(dF), np.float32); XX = np.arange(W, dtype=np.float32)[None, :, None]
+def cortina(f, p):
+    w_ = min(1.0, max(0.0, (p - 0.3) / 0.4)); w_ = w_ * w_ * (3 - 2 * w_); xc = W * w_
+    z = 1 + 0.03 * p; A_ = np.asarray(push(Image.fromarray(fA2.astype(np.uint8)), p, 0.03), np.float32)
+    D_ = np.asarray(push(Image.fromarray(fD2.astype(np.uint8)), p, 0.03), np.float32)
+    m_ = (XX < xc).astype(np.float32); c = D_ * m_ + A_ * (1 - m_)
+    if 0 < w_ < 1: g = np.exp(-((XX - xc) / 24) ** 2); c = c * (1 - 0.8 * g) + np.array([255, 238, 205], np.float32) * 0.8 * g
+    return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8))
+seg(B(18), B(22), cortina)
 # 6) poses do depois, troca a cada 2 batidas
 seg(B(22), B(24), lambda f, p: pick(poses[0], f) if isinstance(poses[0], list) else push(poses[0], p, 0.04))
 seg(B(24), B(26), lambda f, p: pick(poses[1], f) if isinstance(poses[1], list) else push(poses[1], p, 0.04))
@@ -139,7 +147,9 @@ def flick(f, p):
     k = min(int(p * len(order)), len(order) - 1); cs = [None] * 4; cs[order[k]] = full4[order[k]]; return mosaic(cs)
 seg(B(28), B(30), flick)
 # 9) mosaico final + fade
-seg(B(30), END, lambda f, p: Image.blend(mosaic(full4), Image.new('RGB', (W, H)), max(0, (p - 0.55) / 0.45)))
+dep4 = [cD_FR] + [cell(x) for x in fotos_dep][:3]          # mosaico final só com o depois (sem rosto do antes ao lado do depois)
+while len(dep4) < 4: dep4.append(dep4[len(dep4) % max(1, len(dep4))].transpose(Image.FLIP_LEFT_RIGHT))
+seg(B(30), END, lambda f, p: Image.blend(mosaic(dep4), Image.new('RGB', (W, H)), max(0, (p - 0.55) / 0.45)))
 
 dur = END - T0
 enc = encoder(OUT, cfg['musica'], T0, dur)

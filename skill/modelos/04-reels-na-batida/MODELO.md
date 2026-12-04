@@ -3,8 +3,23 @@
 Fotos (e vídeos, se tiver) do antes e depois do mesmo paciente, cortando na batida da música.
 A revelação do depois cai exatamente no "drop" da música. Duração: 12 a 25 s, conforme o ritmo da faixa.
 
-Estrutura: montagem do antes em 4 quadros → bastidores em P&B → antes em tela cheia → **DROP: depois** →
-antes | depois lado a lado → poses do depois → boca antes (em cima) / depois (embaixo) → pisca-pisca → mosaico final.
+Estrutura:
+1. montagem do antes em 4 quadros
+2. bastidores em P&B
+3. antes em tela cheia
+4. **DROP: depois** (o vídeo rindo, se tiver)
+5. **cortina:** o antes em tela cheia e uma linha de luz passa revelando o depois, no mesmo enquadramento
+6. poses do depois (fotos)
+7. boca do antes em cima e do depois embaixo
+8. pisca-pisca
+9. mosaico final só com fotos do depois
+
+## Regras (aprovadas pelo Felipe)
+- **Nunca o rosto inteiro do antes e do depois lado a lado.** Não fica bonito. A comparação é feita pela cortina de luz (mesmo enquadramento) e pelas bocas uma em cima da outra.
+- **Não repetir momento:** o vídeo do depois entra só no drop. As poses usam as fotos do depois (`depois_lado` e `depois_extra`).
+- Bastidor bom pra montagem: o momento antes da revelação (mão tapando a boca), câmera mostrando a foto, sessão de fotos.
+- Música da pasta "na batida", sem propaganda.
+- Rode o conferente e olhe todas as folhas.
 
 ## Material
 | campo | o que é | precisa? |
