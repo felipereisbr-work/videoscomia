@@ -119,6 +119,106 @@ def big_behind(f, mask, texto, a, y=380, cor=CREAM, tam=300, sub=None):
     if sub: d.text((W / 2, y - tam * 0.62), sub, font=fonte('Montserrat', 34, 800), fill=GOLD + (int(255 * a),), anchor='mm')
     arr = np.asarray(L, np.float32); al = arr[..., 3:4] / 255 * (1 - mask[..., None])
     return f * (1 - al) + arr[..., :3] * al
+def checklist_pilulas(f, e, t):
+    """Checklist em pílulas (padrão): cada item entra como uma etiqueta branca arredondada, com check preto que se desenha,
+    no momento em que é falado — empilhadas do lado, como nos stories."""
+    t0, t1 = e['t0'], e['t1']; its = e['itens']; ft = fonte('Poppins-Bold', 40)
+    x0, y0, gap = e.get('x', 80), e.get('y', 1060), 100; sai = P(t, t1 - 0.35, t1)
+    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    if e.get('titulo'):
+        a = ent(t, t0) * (1 - sai); tt = e['titulo']
+        d.text((x0 + 4, y0 - 26), tt, font=fonte('Montserrat', 30, 700), fill=(0, 0, 0, int(110 * a)), anchor='ls')
+        d.text((x0 + 2, y0 - 28), tt, font=fonte('Montserrat', 30, 700), fill=(255, 255, 255, int(255 * a)), anchor='ls')
+    for k, (txt, tk) in enumerate(its):
+        if t < tk - 0.02: continue
+        u = P(t, tk - 0.02, tk + 0.33); ob = 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2      # pulinho de entrada
+        so = P(t, t1 - 0.35 + 0.06 * (len(its) - 1 - k), t1)                                  # sai de baixo pra cima
+        a = min(1, u * 2.5) * (1 - so); sc = (0.6 + 0.4 * ob) * (1 - 0.15 * so)
+        tw = int(ft.getlength(txt)) + 130; ph = 78
+        Pl = Image.new('RGBA', (tw + 20, ph + 24), (0, 0, 0, 0)); pd = ImageDraw.Draw(Pl)
+        sh = Image.new('RGBA', Pl.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((10, 16, 10 + tw, 16 + ph), 39, fill=(0, 0, 0, 90))
+        Pl.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+        pd.rounded_rectangle((10, 10, 10 + tw, 10 + ph), 39, fill=(255, 255, 255, 240))
+        cx, cy = 10 + 43, 10 + ph // 2; pd.ellipse((cx - 27, cy - 27, cx + 27, cy + 27), fill=(20, 20, 20, 255))
+        v = P(t, tk + 0.08, tk + 0.38); a1, b1, c1 = (cx - 12, cy + 1), (cx - 3, cy + 10), (cx + 14, cy - 10)
+        if v > 0:
+            if v < 0.45: pd.line([a1, (a1[0] + (b1[0] - a1[0]) * v / 0.45, a1[1] + (b1[1] - a1[1]) * v / 0.45)], fill=(255, 255, 255, 255), width=6)
+            else:
+                w_ = (v - 0.45) / 0.55; pd.line([a1, b1, (b1[0] + (c1[0] - b1[0]) * w_, b1[1] + (c1[1] - b1[1]) * w_)], fill=(255, 255, 255, 255), width=6, joint='curve')
+        pd.text((10 + 88, cy + 1), txt, font=ft, fill=(20, 20, 20, 255), anchor='lm')
+        if sc != 1: Pl = Pl.resize((max(1, int(Pl.width * sc)), max(1, int(Pl.height * sc))), Image.LANCZOS)
+        if a < 1: Pl.putalpha(Pl.split()[3].point(lambda q, a=a: int(q * a)))
+        dx = int(-40 * (1 - ob))
+        L.alpha_composite(Pl, (int(x0 - 10 + dx), int(y0 + gap * k - 10 + (ph + 24) * (1 - sc) / 2)))
+    return textos_rgba(f, L)
+
+def checklist3d(f, e, t):
+    """Checklist 3D: cartão de vidro fosco (o fundo aparece desfocado atrás), borda dourada, inclinado em perspectiva,
+    flutuando; entra girando; cada item vira (flip) quando é falado, com o check dourado se desenhando e brilhando."""
+    t0, t1 = e['t0'], e['t1']; its = e['itens']; CW_, RH = 640, 92; CH_ = 150 + RH * len(its) + 26
+    u_in = P(t, t0, t0 + 0.7); u_out = P(t, t1 - 0.35, t1)
+    if u_in <= 0 or u_out >= 1: return f
+    ob = lambda u: 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2                      # entra passando um pouco e volta
+    yaw = 70 * (1 - ob(u_in)) - 13 + 2.0 * math.sin((t - t0) * 1.3) + 25 * eio(u_out)
+    pitch = 7 + 1.5 * math.sin((t - t0) * 1.7); flut = 7 * math.sin((t - t0) * 1.9)
+    # ---- face do cartão (RGBA)
+    C = Image.new('RGBA', (CW_, CH_), (0, 0, 0, 0)); d = ImageDraw.Draw(C)
+    d.rounded_rectangle((0, 0, CW_ - 1, CH_ - 1), 34, fill=(22, 19, 16, 120))
+    g = Image.new('L', (CW_, CH_), 0); gd = ImageDraw.Draw(g)                         # reflexo de vidro no topo
+    for yy in range(70): gd.line((0, yy, CW_, yy), fill=int(46 * (1 - yy / 70)))
+    m = Image.new('L', (CW_, CH_), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, CW_ - 1, CH_ - 1), 34, fill=255)
+    C.alpha_composite(Image.merge('RGBA', (Image.new('L', (CW_, CH_), 255),) * 3 + (Image.fromarray(np.minimum(np.asarray(g), np.asarray(m))),)))
+    d.rounded_rectangle((1, 1, CW_ - 2, CH_ - 2), 33, outline=(236, 205, 140, 230), width=3)
+    d.text((44, 78), e.get('titulo', '').strip() or ' ', font=fonte('PlayfairDisplay-Italic', 52), fill=(255, 255, 255, 255), anchor='ls')
+    d.line((46, 104, 46 + 110 * eio(P(t, t0 + 0.3, t0 + 0.9)), 104), fill=(236, 205, 140, 255), width=3)
+    for k, (txt, tk) in enumerate(its):
+        y0 = 132 + RH * k; ok = t >= tk; fl = eio(P(t, tk - 0.05, tk + 0.35)) if ok else 0
+        R = Image.new('RGBA', (CW_ - 40, RH - 10), (0, 0, 0, 0)); rd = ImageDraw.Draw(R)
+        rd.rounded_rectangle((0, 0, R.width - 1, R.height - 1), 22, fill=(255, 255, 255, 26 + int(30 * fl)))
+        cx, cy, rr = 44, R.height // 2, 24
+        if ok:
+            rd.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(226, 186, 104, 255)); rd.ellipse((cx - rr + 4, cy - rr + 3, cx + rr - 6, cy - 2), fill=(246, 220, 160, 120))
+            pts = [(cx - 11, cy + 1), (cx - 3, cy + 9), (cx + 12, cy - 9)]; v = P(t, tk, tk + 0.3)
+            if v < 0.45: rd.line([pts[0], (pts[0][0] + (pts[1][0] - pts[0][0]) * v / 0.45, pts[0][1] + (pts[1][1] - pts[0][1]) * v / 0.45)], fill=(30, 24, 16, 255), width=6)
+            else:
+                w_ = (v - 0.45) / 0.55; rd.line([pts[0], pts[1], (pts[1][0] + (pts[2][0] - pts[1][0]) * w_, pts[1][1] + (pts[2][1] - pts[1][1]) * w_)], fill=(30, 24, 16, 255), width=6, joint='curve')
+        else: rd.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=(255, 255, 255, 120), width=3)
+        rd.text((cx + 46, cy + 2), txt, font=fonte('Poppins-Bold', 40), fill=(255, 255, 255, 255 if ok else 140), anchor='lm')
+        if 0 < fl < 1:                                                                # o item vira (flip) quando é falado
+            R = R.resize((R.width, max(2, int(R.height * (0.15 + 0.85 * fl)))), Image.LANCZOS)
+        C.alpha_composite(R, (20, int(y0 + (RH - 10 - R.height) / 2)))
+        if ok and fl < 1:                                                             # brilho do check
+            gl = Image.new('RGBA', (140, 140), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((20, 20, 120, 120), fill=(255, 215, 140, int(150 * (1 - fl))))
+            C.alpha_composite(gl.filter(ImageFilter.GaussianBlur(18)), (20 + cx - 70, int(y0 + (RH - 10) / 2 - 70)))
+    sx = (t - t0 - 0.15) / 0.9                                                         # faixa de luz passando na entrada
+    if 0 < sx < 1:
+        sh = Image.new('L', (CW_, CH_), 0); x_ = -200 + (CW_ + 400) * sx
+        ImageDraw.Draw(sh).polygon([(x_, 0), (x_ + 90, 0), (x_ - 60, CH_), (x_ - 150, CH_)], fill=70)
+        sh = Image.fromarray(np.minimum(np.asarray(sh.filter(ImageFilter.GaussianBlur(14))), np.asarray(m)))
+        C.alpha_composite(Image.merge('RGBA', (Image.new('L', (CW_, CH_), 255),) * 3 + (sh,)))
+    # ---- perspectiva 3D
+    cx_, cy_ = e.get('x', W / 2), e.get('y', 1165) + flut; a, b = math.radians(yaw), math.radians(pitch); Dp = 1500.0; sc = 0.92 + 0.08 * ob(u_in)
+    def pj(x, y):
+        X, Y = (x - CW_ / 2) * sc, (y - CH_ / 2) * sc
+        Xr, Zr = X * math.cos(a), X * math.sin(a); Yr, Zr = Y * math.cos(b) - Zr * math.sin(b), Y * math.sin(b) + Zr * math.cos(b)
+        k_ = Dp / (Dp + Zr); return [cx_ + Xr * k_, cy_ + Yr * k_]
+    dst = np.float32([pj(0, 0), pj(CW_, 0), pj(CW_, CH_), pj(0, CH_)])
+    x0, y0 = np.floor(dst.min(0)).astype(int) - 40; x1, y1 = np.ceil(dst.max(0)).astype(int) + 60
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if x1 <= x0 or y1 <= y0: return f
+    M_ = cv2.getPerspectiveTransform(np.float32([[0, 0], [CW_, 0], [CW_, CH_], [0, CH_]]), dst - np.float32([x0, y0]))
+    face = cv2.warpPerspective(np.asarray(C, np.float32), M_, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+    forma = cv2.warpPerspective(np.asarray(m, np.float32) / 255, M_, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+    alpha = (1 - eio(u_out)) * min(1, u_in * 3)
+    reg = f[y0:y1, x0:x1].astype(np.float32)
+    somb = cv2.GaussianBlur(np.roll(forma, (26, 10), (0, 1)), (0, 0), 16)[..., None] * 0.45 * alpha
+    reg = reg * (1 - somb)                                                            # sombra embaixo do cartão
+    fosco = cv2.GaussianBlur(reg, (0, 0), 16)                                         # vidro fosco: o fundo desfocado atrás
+    fm = forma[..., None] * alpha; reg = reg * (1 - fm) + fosco * fm
+    fa = face[..., 3:4] / 255 * alpha; reg = reg * (1 - fa) + face[..., :3] * fa
+    f = np.array(f, np.float32, copy=True); f[y0:y1, x0:x1] = reg
+    return f
+
 def card(w, h, r=22, fill=(255, 255, 255, 245)):
     L = Image.new('RGBA', (w + 30, h + 30), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     d.rounded_rectangle((15, 19, 15 + w, 19 + h), r, fill=(0, 0, 0, 70)); L = L.filter(ImageFilter.GaussianBlur(6))
@@ -221,7 +321,11 @@ def aplica(f, t, mask):
             arr = np.asarray(L, np.float32).copy(); arr[..., 3] *= textura_carimbo(L.width, L.height); L = Image.fromarray(arr.astype(np.uint8))
             L = L.resize((max(1, int(L.width * z)), max(1, int(L.height * z)))).rotate(e.get('giro', 6), expand=True, resample=Image.BICUBIC)
             f = colar(f, L, W / 2 - L.width / 2, e.get('y', 330) - L.height / 2, a)
-        elif tp == 'checklist' and t0 <= t < t1:              # 8 — cartão branco, 1º item dourado, demais verdes
+        elif tp == 'checklist' and t0 <= t < t1 and e.get('estilo', 'pilulas') == 'pilulas':   # 8 — pílulas (padrão)
+            f = checklist_pilulas(f, e, t)
+        elif tp == 'checklist' and t0 <= t < t1 and e.get('estilo') == '3d':          # 8 — cartão de vidro 3D
+            f = checklist3d(f, e, t)
+        elif tp == 'checklist' and t0 <= t < t1:              # 8 — "estilo": "simples": cartão branco, 1º item dourado, demais verdes
             its = e['itens']; a = ent(t, t0) * (1 - P(t, t1 - 0.2, t1)); hh = 120 + 66 * len(its) + (60 if e.get('rodape') else 0)
             L = card(470, hh, r=14); d = ImageDraw.Draw(L)
             d.text((42, 62), e.get('titulo', '').upper(), font=fonte('Anton', 42), fill=(25, 25, 25, 255), anchor='lm')

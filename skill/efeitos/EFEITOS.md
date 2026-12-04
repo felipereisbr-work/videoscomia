@@ -32,7 +32,7 @@ e aplica o efeito no momento certo da fala. O resultado é um vídeo curto (4 a 
 |---|---|---|---|
 | 6 | Texto Atrás da Cabeça | `texto_atras` | a palavra forte (sai da fala); opcional `subtexto` ("+ MAIS CHANCE") |
 | 7 | Carimbo | `carimbo` | o texto do carimbo ("NÃO É EXAGERO") |
-| 8 | Checklist | `checklist` | `titulo` + itens que "ticam" quando a pessoa fala cada um |
+| 8 | Checklist (pílulas) | `checklist` | `titulo` + itens que "ticam" quando a pessoa fala cada um |
 | 9 | Câmera Foco | `camera_foco` | `rotulo` ("1º PONTO DE ATENÇÃO") |
 | 10 | Chuva de Manchetes | `manchetes` | palavras/frases que caem quando são faladas |
 | 11 | Mensagens de Chat | `chat` | mensagens (a última pode ser `"eu"`, balão azul) |
@@ -76,3 +76,6 @@ Fotos e vídeos de pacientes: nunca colocar nome de paciente na tela.
 
 
 **Antes de qualquer efeito 6 a 18:** limpe a fala do vídeo com `lib/limpar_fala.py` (vícios, pausas, recomeços — regra 9 do SKILL.md) e use o vídeo LIMPO no efeito.
+
+
+**Checklist — estilos:** padrão `"estilo": "pilulas"` (etiquetas brancas com check preto, entrando item por item no tempo da fala, do lado esquerdo do peito; `titulo` opcional pequeno em cima). Outros: `"3d"` (cartão de vidro) e `"simples"` (cartão branco antigo). Posição: `"x"`, `"y"`.
