@@ -47,19 +47,27 @@ def photo_panel(pn, u):
     mx, my = pn['c']; M = np.float32([[s, 0, PW / 2 - mx * s], [0, s, H * 0.56 - my * s]])
     return grade_color(cv2.warpAffine(im, M, (PW, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT))
 
+# REGRA 10: termina DEVAGAR na foto AMPLIADA do MAIOR sorriso (fora da esteira, pra não repetir)
+cand_f = list(cfg.get('depois_fotos', [])) or [it['arquivo'] for it in items if not eh_video(Pth(it['arquivo']))]
+if cfg.get('final_foto'): cand_f = [cfg['final_foto']]
+notas_f = [tamanho_sorriso(foto(Pth(p_))) for p_ in cand_f]; FIN_P = cand_f[int(np.argmax(notas_f))]
+_imf = foto(Pth(FIN_P)); FINAL_S = cfg.get('final_s', 3.4); FIM_FN = final_sorriso(_imf, rosto(_imf), FINAL_S)
 B, T0, m = grade(cfg['musica'], 4, 8)
 beat = B(1) - B(0)
-SPEED = PW / (4.5 * beat)                       # cada painel atravessa em ~4,5 batidas
+SPEED = PW / min(3.0, max(2.2, 4.5 * beat))      # cada painel atravessa em ~2,2 a 3 s (música lenta não arrasta)
 DUR = (len(PAN) * PW - W) / SPEED
 DUR = max(8.0, min(DUR, 30.0))
-if m['dur'] - T0 - 0.3 < DUR:                   # música acaba antes: começa mais cedo na música (numa batida)
-    T0 = max([b for b in m['batidas'] if b <= max(0.0, m['dur'] - DUR - 0.3)] or [0.0])
-DUR = max(8.0, min(DUR, m['dur'] - T0 - 0.3)); SPEED = (len(PAN) * PW - W) / DUR   # nunca passa do fim da música
-END = T0 + DUR
+if m['dur'] - T0 - 0.3 - FINAL_S < DUR:                   # música acaba antes: começa mais cedo na música (numa batida)
+    T0 = max([b for b in m['batidas'] if b <= max(0.0, m['dur'] - DUR - FINAL_S - 0.3)] or [0.0])
+DUR = max(8.0, min(DUR, m['dur'] - T0 - FINAL_S - 0.3)); SPEED = (len(PAN) * PW - W) / DUR   # nunca passa do fim da música
+T_FIM = T0 + DUR
+T_FIM = min([b for b in m['batidas'] if b >= T_FIM - 0.25] or [T_FIM])   # o final entra na batida
+END = T_FIM + FINAL_S
 RD = {}
 
 def frame(t):
-    tt = t - T0; f = np.zeros((H, W, 3), np.float32); S = SPEED * tt
+    if t >= T_FIM: return FIM_FN(t - T_FIM)
+    tt = min(t, T0 + DUR) - T0; f = np.zeros((H, W, 3), np.float32); S = SPEED * tt
     for k, pn in enumerate(PAN):
         x = int(round(k * PW - S))
         if x >= W or x + PW <= 0: continue
@@ -72,7 +80,7 @@ def frame(t):
             if k not in RD: RD[k] = Leitor(pn['path'], pn['ss'], (PW, H))
             pan = grade_bw(RD[k].next())
         a, b = max(x, 0), min(x + PW, W); f[:, a:b] = pan[:, a - x:b - x]
-    return f * clip01(tt / 0.25) * clip01((END - t) / 0.4)
+    return f * clip01(tt / 0.25)
 
-fol = gerar(frame, T0, END, cfg['musica'], OUT, 0.6)
-print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(DUR, 2), 'bpm': round(m['bpm'], 1), 'folha': fol}, ensure_ascii=False))
+fol = gerar(frame, T0, END, cfg['musica'], OUT, 1.6)
+print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'final': FIN_P, 'bpm': round(m['bpm'], 1), 'folha': fol}, ensure_ascii=False))

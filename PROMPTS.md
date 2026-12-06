@@ -3,7 +3,7 @@
 Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
 
 Regras que valem pra todos: fala perfeita, nada de cena repetida, sorriso sempre inteiro e conferente no final. Também vale a **regra 10**: o vídeo termina devagar na foto ampliada do maior sorriso (nos modelos 1 e 2 o final é o card do perfil).
-Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia) e 7 (Rayssa).
+Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia), 7 e 8 (Rayssa).
 
 ## Modelo 1 — Reels História (✅ aprovado com material real)
 
@@ -139,14 +139,14 @@ rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://githu
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 7 com as fotos e vídeos que estou mandando. Escolha em cada ângulo a foto do sorriso mais aberto, use o mesmo ângulo no antes e no depois, compare só as bocas e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
 ```
 
-## Modelo 8 — Reels Carrossel (✅ pronto)
+## Modelo 8 — Reels Carrossel (✅ aprovado com material real)
 
 **O que mandar:** 4 a 10 fotos e vídeos, na ordem: fotos do resultado e vídeos de bastidor, alternando.
 
 ```
 VideoClínica IA — modelo 8 (Reels Carrossel). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando. Alterne foto do resultado (cor) e bastidor (P&B), cada painel 2,2 a 3 s, sem repetir momento, e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
 ```
 
 ## Modelo 9 — Atendimento 3 Telas (✅ pronto)

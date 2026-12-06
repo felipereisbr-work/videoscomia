@@ -1,12 +1,21 @@
 # Modelo 8 — Reels Carrossel
 
 Esteira de painéis verticais deslizando para a esquerda, sem corte, ocupando a altura toda (1,5 painel na tela).
-Fotos de resultado em cor, com zoom lento no sorriso. Vídeos de bastidor em P&B. Duração: 8 a 30 s, conforme a quantidade de painéis.
+Fotos de resultado em cor, com zoom lento no sorriso. Vídeos de bastidor em P&B. Duração: 15 a 28 s, conforme a quantidade de painéis.
+Exemplo aprovado: Rayssa.
+
+## Regras
+- Alternar **foto do resultado (cor) / vídeo de bastidor (P&B)**: câmera da sessão, sessão de fotos, abraço, close rindo. Começar com foto do sorriso.
+- Cada painel atravessa a tela em **2,2 a 3 s**: com música lenta o carrossel não arrasta.
+- Fotos de estúdio diferentes em cada painel, sem repetir momento.
+- **Final (regra 10):** a esteira corta na batida para a foto AMPLIADA do maior sorriso, devagar (~3,4 s). O script escolhe entre `depois_fotos` (ou `final_foto`). Use uma foto que não esteja na esteira.
+- Sorriso sempre inteiro, sem texto.
 
 ## Material
 | campo | o que é | precisa? |
 |---|---|---|
 | `paineis` | lista na ordem: fotos (resultado) e vídeos (bastidor). Vídeo: `{"arquivo": ..., "inicio": s}` | **obrigatório**, 4 a 10 itens |
+| `depois_fotos` | 1 a 3 fotos do depois fora da esteira. A do maior sorriso fecha o vídeo | recomendado |
 | `boca` | correção do centro da boca de uma foto: `{"foto.jpg": [fx, fy]}` | opcional |
 | `musica` | `musica.py "modelo 8"` | **obrigatório** |
 
