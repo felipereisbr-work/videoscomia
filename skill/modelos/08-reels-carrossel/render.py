@@ -31,7 +31,7 @@ PAN = []
 for it in items:
     p = Pth(it['arquivo'])
     if eh_video(p):
-        PAN.append(dict(tipo='video', path=p, ss=it.get('inicio', 0.5)))
+        PAN.append(dict(tipo='video', path=p, ss=it.get('inicio', 0.5), vel=it.get('vel', 1.0)))
     else:
         im = foto(p)
         if horizontal(im):
@@ -77,7 +77,7 @@ def frame(t):
         elif pn['tipo'] == 'fixo':
             pan = grade_color(pn['img'])
         else:
-            if k not in RD: RD[k] = Leitor(pn['path'], pn['ss'], (PW, H))
+            if k not in RD: RD[k] = Leitor(pn['path'], pn['ss'], (PW, H), speed=pn['vel'])   # "vel": 0.5 = câmera lenta (abraço inteiro no painel)
             pan = grade_bw(RD[k].next())
         a, b = max(x, 0), min(x + PW, W); f[:, a:b] = pan[:, a - x:b - x]
     return f * clip01(tt / 0.25)

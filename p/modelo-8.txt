@@ -1,3 +1,3 @@
 VideoClínica IA — modelo 8 (Reels Carrossel). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando. Alterne foto do resultado (cor) e bastidor (P&B), cada painel 2,2 a 3 s, sem repetir momento, e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando. Alterne foto do resultado (cor) e bastidor (P&B), use o abraço inteiro em câmera lenta se tiver, cada painel 2,2 a 3 s, sem repetir momento, e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
