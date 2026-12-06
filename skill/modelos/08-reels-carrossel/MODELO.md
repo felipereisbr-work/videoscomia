@@ -11,16 +11,23 @@ Exemplo aprovado: Rayssa.
 3. **Caras e bocas**, em cor (`"pb": false`).
 4. **Emoções: abraço e reações. Esses takes ficam no MEIO do carrossel,** em P&B. O abraço entra **inteiro no painel**, em câmera lenta (`"vel": 0.55`), começando ~0,3 s antes de os braços fecharem.
 
-**Ordem:**
-1. antes (P&B)
-2. depois (cor)
-3. sorriso espontâneo (vídeo)
-4. caras e bocas (vídeo)
-5. **reação**
-6. **abraço**
-7. mais caras e bocas
-8. fotos do depois
-9. **final no maior sorriso**
+**Ordem: SEMPRE 1 FOTO, 1 VÍDEO, 1 FOTO, 1 VÍDEO... (alternando, nunca dois do mesmo tipo seguidos)**
+| painel | tipo | o que é |
+|---|---|---|
+| 1 | foto | antes (P&B) |
+| 2 | vídeo | sorriso espontâneo (cor) |
+| 3 | foto | depois de frente |
+| 4 | vídeo | caras e bocas (cor) |
+| 5 | foto | depois |
+| 6 | vídeo | **reação** (P&B), no meio |
+| 7 | foto | depois |
+| 8 | vídeo | **abraço inteiro em câmera lenta** (P&B), no meio |
+| 9 | foto | depois |
+| 10 | vídeo | caras e bocas (cor) |
+| 11 | foto | depois |
+| fim | | foto ampliada do maior sorriso, devagar |
+
+Começa e termina a esteira com foto. Faltou vídeo pra alternar? Use outro momento diferente de um vídeo que já tem (sem repetir momento) ou diminua a quantidade de painéis, mantendo a alternância.
 
 Se o material não tiver algum desses tipos, analise o que tem (folhas de quadros de todos os vídeos) e monte algo parecido: a mesma lógica de antes/depois no começo, sorrisos e caras e bocas, emoção no meio e sorrisos no fim.
 

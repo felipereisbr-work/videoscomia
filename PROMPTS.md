@@ -147,7 +147,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 7 com as fotos e vídeos que
 VideoClínica IA — modelo 8 (Reels Carrossel). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que estou mandando. Siga as REGRAS OBRIGATÓRIAS de /tmp/vc/skill/modelos/08-reels-carrossel/MODELO.md:
-- fotos de antes (P&B) e depois (cor) no começo
+- SEMPRE alternando 1 foto, 1 vídeo, 1 foto, 1 vídeo... (começa com a foto do antes em P&B)
 - vídeos de sorriso espontâneo e caras e bocas em cor
 - emoções (reação e abraço inteiro em câmera lenta) no MEIO
 - fotos do depois no fim
