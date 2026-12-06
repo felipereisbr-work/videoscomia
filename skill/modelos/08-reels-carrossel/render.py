@@ -31,14 +31,14 @@ PAN = []
 for it in items:
     p = Pth(it['arquivo'])
     if eh_video(p):
-        PAN.append(dict(tipo='video', path=p, ss=it.get('inicio', 0.5), vel=it.get('vel', 1.0)))
+        PAN.append(dict(tipo='video', path=p, ss=it.get('inicio', 0.5), vel=it.get('vel', 1.0), pb=it.get('pb', True)))   # vídeo: P&B por padrão; "pb": false = cor (sorriso, caras e bocas)
     else:
         im = foto(p)
         if horizontal(im):
-            PAN.append(dict(tipo='fixo', img=np.asarray(em_pe(im, PW, H), np.float32))); avisos.append(f'{it["arquivo"]}: foto horizontal girada')
+            PAN.append(dict(tipo='fixo', img=np.asarray(em_pe(im, PW, H), np.float32), pb=it.get('pb', False))); avisos.append(f'{it["arquivo"]}: foto horizontal girada')
             continue
         r = rosto(im); cx, cy, mw = centro_boca(im, r, (cfg.get('boca') or {}).get(it['arquivo']))
-        PAN.append(dict(tipo='foto', img=np.asarray(im), c=(cx, cy), mw=mw))
+        PAN.append(dict(tipo='foto', img=np.asarray(im), c=(cx, cy), mw=mw, pb=it.get('pb', False)))   # "pb": true = antes em P&B
 
 def photo_panel(pn, u):
     im = pn['img']; s = H / im.shape[0] * (1.06 + 0.06 * u)
@@ -74,11 +74,12 @@ def frame(t):
         if pn['tipo'] == 'foto':
             t_in = (k * PW - W) / SPEED; t_out = (k * PW + PW) / SPEED
             pan = photo_panel(pn, clip01((tt - t_in) / (t_out - t_in)))
+            if pn['pb']: pan = grade_bw(np.clip(pan, 0, 255).astype(np.uint8))
         elif pn['tipo'] == 'fixo':
-            pan = grade_color(pn['img'])
+            pan = grade_bw(pn['img'].astype(np.uint8)) if pn['pb'] else grade_color(pn['img'])
         else:
             if k not in RD: RD[k] = Leitor(pn['path'], pn['ss'], (PW, H), speed=pn['vel'])   # "vel": 0.5 = câmera lenta (abraço inteiro no painel)
-            pan = grade_bw(RD[k].next())
+            q = RD[k].next(); pan = grade_bw(q) if pn['pb'] else grade_color(q)
         a, b = max(x, 0), min(x + PW, W); f[:, a:b] = pan[:, a - x:b - x]
     return f * clip01(tt / 0.25)
 
