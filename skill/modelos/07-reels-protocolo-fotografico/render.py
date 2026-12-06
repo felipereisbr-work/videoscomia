@@ -31,6 +31,14 @@ for fase in ('antes', 'depois'):
         if not p: continue
         im = foto(Pth(p)); r = rosto(im); hz = horizontal(im)
         cx, cy, mw = centro_boca(im, r, (cfg.get('boca') or {}).get(f'{fase}_{ang}'))
+        if not (cfg.get('boca') or {}).get(f'{fase}_{ang}'):          # malha do rosto acerta a boca até de perfil
+            try:
+                import ia
+                M = ia.malha(np.asarray(im))
+                if M is not None:
+                    Pm = M[0][:, :2]; c_ = (Pm[61] + Pm[291] + Pm[0] + Pm[17]) / 4; cx, cy = float(c_[0]), float(c_[1])
+                    mw = max(float(np.linalg.norm(Pm[291] - Pm[61])), float(np.linalg.norm(Pm[454] - Pm[234])) * 0.42)
+            except Exception: pass
         SH[(fase, ang)] = dict(im=im, c=(cx, cy), mw=mw, hz=hz)
 if ('antes', 'frontal') not in SH or ('depois', 'frontal') not in SH:
     sys.exit('faltou a foto frontal do antes ou do depois')
@@ -53,12 +61,11 @@ for k, s in SH.items():
     if s['hz']:
         VIS[k] = np.asarray(em_pe(s['im'], W, H), np.float32); avisos.append(f'{k[0]} {k[1]}: foto horizontal girada no visor')
 
-fin_p = cfg.get('retrato_final')
-FINIM = foto(Pth(fin_p)) if fin_p else SH[('depois', 'frontal')]['im']
-rf = rosto(FINIM)
-if horizontal(FINIM): FIN = np.asarray(em_pe(FINIM, W, H), np.float32)
-elif rf: FIN = np.asarray(enquadra(FINIM, rf, W, H, 760, 300), np.float32)
-else: FIN = np.asarray(ImageOps.fit(FINIM, (W, H), centering=(0.5, 0.4)), np.float32)
+# REGRA 10: termina DEVAGAR na foto AMPLIADA do MAIOR sorriso (entre "retrato_final"/"depois_fotos" e as fotos do depois)
+cand_f = ([cfg['retrato_final']] if cfg.get('retrato_final') else []) + list(cfg.get('depois_fotos', []))
+cand_f = cand_f or [(cfg.get('depois') or {}).get(a) for a in ('frontal', 'lateral_d', 'lateral_e') if (cfg.get('depois') or {}).get(a)]
+notas_f = [tamanho_sorriso(foto(Pth(p_))) for p_ in cand_f]; FIN_P = cand_f[int(np.argmax(notas_f))]
+FINIM = foto(Pth(FIN_P)); FINAL_S = cfg.get('final_s', 3.4); FIM_FN = final_sorriso(FINIM, rosto(FINIM), FINAL_S)
 
 # ---------------- batidas: 3 fotos do antes, ponte, depois entra em foco no drop (batida 14)
 n = len(ANG)
@@ -66,7 +73,7 @@ SHOTS = [(('antes', a), 3 * i, 3 * i + 2) for i, a in enumerate(ANG)]
 SHOTS += [(('depois', ANG[0]), 10, 14)] + [(('depois', a), 14 + 1 + 2 * (i - 1), 14 + 2 + 2 * (i - 1)) for i, a in enumerate(ANG) if i > 0]
 G0 = SHOTS[-1][2]                     # grade final começa na última foto
 B, T0, m = grade(cfg['musica'], 14, G0 - 14 + 12)
-END = B(G0 + 4) + 2.6
+END = B(G0 + 4) + FINAL_S
 fh, fm, fms = fonte('Montserrat', 34, 600), fonte('JetBrainsMono', 26, 500), fonte('JetBrainsMono', 20, 500)
 flab, fcol = fonte('Montserrat', 24, 600), fonte('Montserrat', 40, 500)
 def strip_pos(i): return (60 + (i % 3) * 330, 1540)
@@ -148,11 +155,9 @@ def frame(t):
         it.append(('ANTES', GX['antes'] + CW / 2, top - 50, fcol, WHITE, P(t, g + .4, g + .7), 'ms'))
         it.append(('DEPOIS', GX['depois'] + CW / 2, top - 50, fcol, WHITE, P(t, g + .4, g + .7), 'ms'))
     else:
-        g = B(G0 + 4); z = 1 + 0.05 * P(t, g, END)
-        M = np.float32([[z, 0, W / 2 - 540 * z], [0, z, H / 2 - 900 * z]]); f = cv2.warpAffine(FIN, M, (W, H), borderMode=cv2.BORDER_REFLECT)
-        fl = P(t, g - 0.05, g) * (1 - P(t, g, g + 0.3)); f = f * (1 - 0.4 * fl) + 255 * 0.4 * fl
+        return FIM_FN(t - B(G0 + 4))
     f = textos(f, it)
-    return f * clip01((END - t) / 0.5) * clip01((t - T0 + 0.01) / 0.15)
+    return f * clip01((t - T0 + 0.01) / 0.15)
 
-fol = gerar(frame, T0, END, cfg['musica'], OUT, 0.7)
-print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'bpm': round(m['bpm'], 1), 'folha': fol}, ensure_ascii=False))
+fol = gerar(frame, T0, END, cfg['musica'], OUT, 1.6)
+print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'bpm': round(m['bpm'], 1), 'final': FIN_P, 'folha': fol}, ensure_ascii=False))

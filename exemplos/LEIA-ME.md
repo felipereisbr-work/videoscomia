@@ -14,7 +14,7 @@ Os exemplos ✅ foram feitos com material real e aprovados pelo Felipe. São o p
 | 04-reels-na-batida-frames.mp4 | Reels na Batida FRAMES ✅ | Rayssa |
 | 05-caras-e-bocas.mp4 | Caras e Bocas ✅ (todos os efeitos das referências) | Lethicia |
 | 06-reels-planejamento.mp4 | Reels Planejamento ✅ | Rayssa |
-| 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico (teste) | — |
+| 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico ✅ | Rayssa |
 | 08-reels-carrossel.mp4 | Reels Carrossel (teste) | — |
 | 09-atendimento-3-telas.mp4 | Atendimento 3 Telas (teste) | — |
 | 10-mosaico-de-resultados.mp4 | Mosaico de Resultados (teste) | — |
