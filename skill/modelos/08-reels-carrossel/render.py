@@ -13,6 +13,7 @@ Alternar foto (resultado) e vídeo (bastidor) fica melhor. Fotos verticais; foto
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from vc import *
+import subprocess
 
 cfg = json.load(open(sys.argv[1])); OUT = sys.argv[2]
 base = os.path.dirname(os.path.abspath(sys.argv[1])); Pth = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
@@ -64,6 +65,22 @@ T_FIM = T0 + DUR
 T_FIM = min([b for b in m['batidas'] if b >= T_FIM - 0.25] or [T_FIM])   # o final entra na batida
 END = T_FIM + FINAL_S
 RD = {}
+# cada vídeo tem que ter MOVIMENTO do começo ao fim do painel: nunca acabar/repetir (loop) nem ficar parado
+VIS_D = (W + PW) / SPEED                                   # quanto tempo cada painel fica visível
+for k, pn in enumerate(PAN):
+    if pn['tipo'] != 'video': continue
+    dv = info(pn['path'])['dur']; precisa = VIS_D * pn['vel']
+    if pn['ss'] + precisa > dv - 0.05:
+        if dv - 0.05 >= precisa: pn['ss'] = dv - 0.05 - precisa; avisos.append(f"{os.path.basename(pn['path'])}: início puxado para {pn['ss']:.1f}s (o vídeo acabava no meio do painel)")
+        else:
+            pn['ss'] = 0.0; pn['vel'] = max(0.4, (dv - 0.05) / VIS_D)
+            avisos.append(f"{os.path.basename(pn['path'])}: vídeo curto ({dv:.1f}s) — câmera lenta {pn['vel']:.2f} para cobrir o painel")
+    raw = subprocess.run([FF, '-nostdin', '-v', 'error', '-ss', f"{pn['ss']:.2f}", '-t', f'{precisa:.2f}', '-i', pn['path'], '-vf', 'fps=10,scale=54:96,format=gray',
+                          '-f', 'rawvideo', '-'], capture_output=True).stdout
+    q = np.frombuffer(raw, np.uint8)
+    if q.size > 54 * 96 * 3:
+        q = q[:q.size // (54 * 96) * 54 * 96].reshape(-1, 96, 54).astype(np.float32); mov = float(np.abs(np.diff(q, axis=0)).mean())
+        if mov < 3.5: avisos.append(f"{os.path.basename(pn['path'])} (a partir de {pn['ss']:.1f}s): QUASE SEM MOVIMENTO ({mov:.1f}) — troque por um momento com mais ação")
 
 def frame(t):
     if t >= T_FIM: return FIM_FN(t - T_FIM)

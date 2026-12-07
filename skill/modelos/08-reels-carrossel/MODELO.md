@@ -31,6 +31,16 @@ Começa e termina a esteira com foto. Faltou vídeo pra alternar? Use outro mome
 
 Se o material não tiver algum desses tipos, analise o que tem (folhas de quadros de todos os vídeos) e monte algo parecido: a mesma lógica de antes/depois no começo, sorrisos e caras e bocas, emoção no meio e sorrisos no fim.
 
+**ANALISE CADA VÍDEO ANTES DE USAR (obrigatório):**
+- Monte folhas de quadros (3 por segundo) e meça o movimento de cada vídeo.
+- Cada painel de vídeo fica uns 6 s visível, e o vídeo tem que **ter movimento do começo ao fim**: rindo, virando o rosto, mexendo o cabelo, abraçando.
+- **Nunca use um trecho parado**, a pessoa só sorrindo estática. Isso foi reprovado.
+- O vídeo **não pode acabar nem repetir (loop) no meio do painel**:
+  - o script puxa o início para caber
+  - se o vídeo for curto demais, entra em câmera lenta
+  - e avisa: "QUASE SEM MOVIMENTO" = troque o trecho
+- Dá pra usar dois momentos **diferentes** do mesmo vídeo, sem sobrepor os trechos.
+
 **Outras regras:**
 - Cada painel atravessa a tela em **2,2 a 3 s**: com música lenta o carrossel não arrasta.
 - Não repetir momento. Cada foto e cada trecho de vídeo aparece uma vez só.
