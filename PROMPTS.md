@@ -3,7 +3,7 @@
 Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos do paciente.
 
 Regras que valem pra todos: nunca foto ou vídeo com afastador, fala perfeita, nada de cena repetida, sorriso sempre inteiro e conferente no final. Também vale a **regra 10**: o vídeo termina devagar na foto ampliada do maior sorriso (nos modelos 1 e 2 o final é o card do perfil).
-Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia), 7, 8 e 9 (Rayssa).
+Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia), 7, 8 e 9 (Rayssa) e 10 (8 pacientes da clínica).
 
 ## Modelo 1 — Reels História (✅ aprovado com material real)
 
@@ -168,14 +168,19 @@ rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://githu
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando. Analise todos os vídeos e coloque os takes na ordem real do atendimento (recepção, consulta, procedimento), a tela do meio é SEMPRE o close da boca do DEPOIS, o mais bonito (nunca afastador), deixe a voz do paciente audível na reação e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
 ```
 
-## Modelo 10 — Mosaico de Resultados (✅ pronto)
+## Modelo 10 — Mosaico de Resultados (✅ aprovado com material real)
 
 **O que mandar:** de 9 a 30 fotos de RESULTADO de pacientes diferentes (rosto de frente sorrindo ou close da boca). Se quiser, o @ da clínica.
 
 ```
 VideoClínica IA — modelo 10 (Mosaico de Resultados). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou mandando. Cumpra as regras de /tmp/vc/skill/modelos/10-mosaico-de-resultados/MODELO.md:
+- uma foto REAL por paciente, pacientes diferentes
+- nunca afastador, nunca imagem de IA
+- bocas inteiras em pé
+- termine devagar na foto ampliada do maior sorriso (regra 10)
+- conferente no final
 ```
 
 ## Efeitos (todos prontos)

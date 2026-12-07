@@ -1,3 +1,8 @@
 VideoClínica IA — modelo 10 (Mosaico de Resultados). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou mandando.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou mandando. Cumpra as regras de /tmp/vc/skill/modelos/10-mosaico-de-resultados/MODELO.md:
+- uma foto REAL por paciente, pacientes diferentes
+- nunca afastador, nunca imagem de IA
+- bocas inteiras em pé
+- termine devagar na foto ampliada do maior sorriso (regra 10)
+- conferente no final
