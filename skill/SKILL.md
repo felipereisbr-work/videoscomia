@@ -74,7 +74,6 @@ Antes de montar um modelo, e sempre que ficar em dúvida sobre estilo, ritmo, ef
 ```bash
 git -C /tmp/vc sparse-checkout add exemplos/modelos                 # 1 vídeo OFICIAL APROVADO por modelo (qualidade cheia)
 git -C /tmp/vc sparse-checkout add exemplos/referencias-enviadas    # vídeos prontos que o Felipe mandou como referência
-git -C /tmp/vc sparse-checkout add exemplos/todos-os-videos         # todas as versões geradas (inclui as reprovadas)
 ```
 | pasta | o que tem | quando olhar |
 |---|---|---|
@@ -84,7 +83,6 @@ git -C /tmp/vc sparse-checkout add exemplos/todos-os-videos         # todas as v
 | `exemplos/referencias-enviadas/04-reels-na-batida/` | Na Batida (NBT): Ana Cristina, Ana Paula, Ana Carolina, Jaquelina, Lethicia, Mix, Rosana | modelo 4 (mosaico e frames) |
 | `exemplos/referencias-enviadas/05-caras-e-bocas/` | Caras e Bocas (C&B): Rayssa, Rosana, Ana Paula | modelo 5 |
 | `exemplos/referencias-enviadas/efeitos-e-outros/` | reels de referência dos efeitos e planejamentos | efeitos 1–19 |
-| `exemplos/todos-os-videos/` | todas as versões (v1, v2…) geradas na criação; **a última de cada é a aprovada** | para ver o que foi corrigido |
 | `exemplos/videos-finais-exemplo/` | `video-final-reels-historia-1.mp4` (referência 100% do modelo 1) | modelo 1 |
 
 Para estudar um exemplo, monte uma folha de quadros e olhe:

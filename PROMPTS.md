@@ -10,7 +10,6 @@ Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e
 Todo prompt de modelo manda o Claude consultar os exemplos quando precisar. Eles ficam no GitHub:
 - `exemplos/modelos/`: o vídeo **aprovado** de cada modelo, que é o padrão a copiar.
 - `exemplos/referencias-enviadas/`: os vídeos prontos de referência que o Felipe mandou, separados por modelo (História, Momentos/MTS, Na Batida/NBT, Caras e Bocas/C&B, efeitos).
-- `exemplos/todos-os-videos/`: todas as versões geradas na criação. A última de cada modelo é a aprovada.
 
 ## Modelo 1 — Reels História (✅ aprovado com material real)
 
