@@ -17,7 +17,7 @@ Os exemplos ✅ foram feitos com material real e aprovados pelo Felipe. São o p
 | 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico ✅ | Rayssa |
 | 08-reels-carrossel.mp4 | Reels Carrossel ✅ | Rayssa |
 | 09-atendimento-3-telas.mp4 | Atendimento 3 Telas ✅ | Rayssa |
-| 10-mosaico-de-resultados.mp4 | Mosaico de Resultados (teste) | — |
+| 10-mosaico-de-resultados.mp4 | Mosaico de Resultados (8 pacientes da clínica) | vários |
 
 ## efeitos/
 - 01-scanner-vertical.mp4

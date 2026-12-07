@@ -19,6 +19,15 @@ No drop vira **tela cheia**: um sorriso por vez, alternando P&B e cor, com leve 
 - Foto com a boca pequena demais é melhorada antes de ampliar. Avise o usuário se mandar foto de baixa qualidade.
 - Na tela cheia cada sorriso fica ~1 s ou mais (regra das trocas). Os quadradinhos do mosaico podem entrar mais rápido porque se acumulam na tela.
 
+## Regras (aprovadas)
+- **Uma foto por paciente, pacientes diferentes** (de 8 a 30). Use só foto REAL do depois, de frente sorrindo ou o close da boca com os lábios. **Nunca afastador. Nunca imagem gerada por IA.**
+- Sem fotos de estúdio de vários pacientes? Tire de vídeos/reels de resultado da própria clínica:
+  - procure o quadro COLORIDO com o maior sorriso e o rosto grande
+  - pelo `ia.malha`: largura da boca + 2 × abertura ÷ largura do rosto
+- Cada boca é girada em pé, inteira, com os dois cantos.
+- O mosaico monta em P&B na meia batida, ganha cor, e no drop vira tela cheia, um sorriso por vez alternando P&B e cor.
+- **Final (regra 10):** a foto AMPLIADA do maior sorriso (rosto inteiro), devagar (~3,4 s). O script escolhe entre as `fotos` ou usa `"final_foto"`.
+
 ## Rodar
 ```bash
 python3 <skill>/lib/setup.py --3d

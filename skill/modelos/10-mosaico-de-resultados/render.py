@@ -61,7 +61,11 @@ B, T0, m = grade(cfg['musica'], ANTES, NC * NB + 3, max_bpm=120)
 h = (B(1) - B(0)) / 2
 EV_POP = [B(0) + k * h for k in range(9)]                                      # cada quadradinho entra numa meia batida
 EV_VIVO = [B(MONT) + k * h for k in range(2 * VIVO)]                            # trocas no mosaico vivo
-END = B(ANTES + NC * NB) + 1.2
+T_FIM = B(ANTES + NC * NB)
+# REGRA 10: termina DEVAGAR na foto AMPLIADA do MAIOR sorriso (rosto inteiro; entre as fotos ou "final_foto")
+_cf = [cfg['final_foto']] if cfg.get('final_foto') else FOTOS
+_nt = [tamanho_sorriso(foto(Pth(p_))) for p_ in _cf]; FIN_P = _cf[int(np.argmax(_nt))]; _imf = foto(Pth(FIN_P))
+FINAL_S = cfg.get('final_s', 3.4); FIM_FN = final_sorriso(_imf, rosto(_imf), FINAL_S); END = T_FIM + FINAL_S
 
 rng = random.Random(7); ordem = list(range(N)); rng.shuffle(ordem)
 celula = [ordem[k % N] for k in range(9)]; prox = 9
@@ -88,6 +92,7 @@ def celula_em(c, t):
     return img, t - ev[0][0]
 
 def frame(t):
+    if t >= T_FIM: return FIM_FN(t - T_FIM)
     if t < B(ANTES):
         f = np.zeros((H, W, 3), np.float32)
         for c in range(9):
@@ -103,7 +108,7 @@ def frame(t):
     k = min(NC - 1, int((t - B(ANTES)) // (B(ANTES + NB) - B(ANTES)))); a0 = B(ANTES + k * NB)
     img = IMG[TELA[k]]; cor = (k % 2 == 1) or k == NC - 1
     if not cor: img = pb(img)
-    a1 = B(ANTES + (k + 1) * NB) if k < NC - 1 else END; z = 1 + 0.06 * P(t, a0, a1)
+    a1 = B(ANTES + (k + 1) * NB) if k < NC - 1 else T_FIM; z = 1 + 0.06 * P(t, a0, a1)
     f = cv2.warpAffine(img, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     fl = 1 - P(t, B(ANTES), B(ANTES) + 0.3) if k == 0 else 0; f = f + (255 - f) * 0.6 * fl
     if cfg.get('assinatura') and k == NC - 1:
@@ -112,5 +117,5 @@ def frame(t):
         f = textos(f, [(cfg['assinatura'], W / 2, H - 110, F_ASS, (255, 255, 255), P(t, a0 + 0.1, a0 + 0.5), 'mm')])
     return f
 
-fol = gerar(frame, T0, END, cfg['musica'], OUT, 0.8)
-print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'bpm': round(m['bpm'], 1), 'fotos': N, 'folha': fol}, ensure_ascii=False))
+fol = gerar(frame, T0, END, cfg['musica'], OUT, 1.6)
+print(json.dumps({'avisos': avisos, 'video': OUT, 'duracao_s': round(END - T0, 2), 'bpm': round(m['bpm'], 1), 'fotos': N, 'final': FIN_P, 'folha': fol}, ensure_ascii=False))
