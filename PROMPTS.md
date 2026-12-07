@@ -5,6 +5,13 @@ Cada prompt é colado numa conversa NOVA do Claude, junto com as fotos/vídeos d
 Regras que valem pra todos: nunca foto ou vídeo com afastador, fala perfeita, nada de cena repetida, sorriso sempre inteiro e conferente no final. Também vale a **regra 10**: o vídeo termina devagar na foto ampliada do maior sorriso (nos modelos 1 e 2 o final é o card do perfil).
 Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e 5 (Lethicia), 7, 8 e 9 (Rayssa) e 10 (8 pacientes da clínica).
 
+
+## Exemplos para consultar
+Todo prompt de modelo manda o Claude consultar os exemplos quando precisar. Eles ficam no GitHub:
+- `exemplos/modelos/`: o vídeo **aprovado** de cada modelo, que é o padrão a copiar.
+- `exemplos/referencias-enviadas/`: os vídeos prontos de referência que o Felipe mandou, separados por modelo (História, Momentos/MTS, Na Batida/NBT, Caras e Bocas/C&B, efeitos).
+- `exemplos/todos-os-videos/`: todas as versões geradas na criação. A última de cada modelo é a aprovada.
+
 ## Modelo 1 — Reels História (✅ aprovado com material real)
 
 **O que mandar:** o **vídeo principal da história** (você sozinho, olhando pra câmera, contando a história do paciente do começo ao fim, de 40 s a 1min30, sem edição), fotos de antes e depois do rosto e o print do seu Instagram. Se tiver: vídeo do paciente falando, bastidores, clínica, sessão de fotos, momentos de vida.
@@ -13,6 +20,7 @@ Aprovados com material real: modelos 1, 2, 3, 4 Mosaico, 4 Frames e 6 (Rayssa) e
 VideoClínica IA — modelo 1 (Reels História). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 1 com as fotos e vídeos que estou mandando.
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 2 — Reels História 2 (✅ aprovado com material real)
@@ -30,6 +38,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que
 - fala perfeita
 - nada de cena repetida
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 3 — Reels Momentos (✅ aprovado com material real)
@@ -49,6 +58,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 3 com as fotos e vídeos que
 - takes com tempo, sem cena repetida
 - música sem propaganda
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 4 — Reels na Batida MOSAICO (✅ aprovado com material real)
@@ -72,6 +82,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 com as fotos e vídeos que
 - montagem sem take parado nem rosto ampliado
 - sorriso sempre inteiro
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 
@@ -92,6 +103,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 4 na subcategoria FRAMES (fr
 - close da boca inteira
 - final devagar na foto ampliada do maior sorriso
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 5 — Caras e Bocas (✅ aprovado com material real)
@@ -115,6 +127,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que
 - final devagar na foto ampliada do maior sorriso
 - só fotos REAIS do depois, nunca imagem gerada por IA
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 6 — Reels Planejamento (✅ aprovado com material real)
@@ -127,6 +140,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 5 com as fotos e vídeos que
 VideoClínica IA — modelo 6 (Reels Planejamento). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 6 com as fotos e vídeos que estou mandando. Termine SEMPRE devagar na foto ampliada do maior sorriso (regra 10).
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 7 — Reels Protocolo Fotográfico (✅ aprovado com material real)
@@ -137,6 +151,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 6 com as fotos e vídeos que
 VideoClínica IA — modelo 7 (Reels Protocolo Fotográfico). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 7 com as fotos e vídeos que estou mandando. Escolha em cada ângulo a foto do sorriso mais aberto, use o mesmo ângulo no antes e no depois, compare só as bocas e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 8 — Reels Carrossel (✅ aprovado com material real)
@@ -156,6 +171,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que
 - cada painel 2,2 a 3 s, sem repetir momento
 - termine devagar na foto ampliada do maior sorriso
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 9 — Atendimento 3 Telas (✅ aprovado com material real)
@@ -166,6 +182,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que
 VideoClínica IA — modelo 9 (Atendimento 3 Telas). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando. Analise todos os vídeos e coloque os takes na ordem real do atendimento (recepção, consulta, procedimento), a tela do meio é SEMPRE o close da boca do DEPOIS, o mais bonito (nunca afastador), deixe a voz do paciente audível na reação e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Modelo 10 — Mosaico de Resultados (✅ aprovado com material real)
@@ -181,6 +198,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 10 com as fotos que estou ma
 - bocas inteiras em pé
 - termine devagar na foto ampliada do maior sorriso (regra 10)
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
 ```
 
 ## Efeitos (todos prontos)

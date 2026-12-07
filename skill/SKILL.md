@@ -69,6 +69,27 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
     - Modelos 1 e 2 terminam no card do perfil, que é regra deles.
 11. **Nunca use fotos ou vídeos com AFASTADOR** (intraoral, com o lábio afastado), em nenhum modelo ou efeito (regra do Felipe). Para mostrar a boca, use o close do sorriso com os lábios: a boca inteira, natural.
 
+## Exemplos para CONSULTAR (resultados aprovados + referências do Felipe)
+Antes de montar um modelo, e sempre que ficar em dúvida sobre estilo, ritmo, efeito ou final, **consulte os exemplos**. Eles ficam no mesmo repositório, fora da pasta `skill`. Baixe só a pasta que precisar:
+```bash
+git -C /tmp/vc sparse-checkout add exemplos/modelos                 # 1 vídeo OFICIAL APROVADO por modelo (qualidade cheia)
+git -C /tmp/vc sparse-checkout add exemplos/referencias-enviadas    # vídeos prontos que o Felipe mandou como referência
+git -C /tmp/vc sparse-checkout add exemplos/todos-os-videos         # todas as versões geradas (inclui as reprovadas)
+```
+| pasta | o que tem | quando olhar |
+|---|---|---|
+| `exemplos/modelos/` | `01-reels-historia.mp4` … `10-mosaico-de-resultados.mp4` e `04-reels-na-batida-frames.mp4`: os **aprovados** | sempre: é o padrão a copiar |
+| `exemplos/referencias-enviadas/01-02-reels-historia/` | Reels História prontos (Andreza, Anna Carolina, Cintia, Henrique, Karinne) | modelos 1 e 2 |
+| `exemplos/referencias-enviadas/03-reels-momentos/` | Momentos (MTS): Ana Paula, João Gabriel, Rayssa, Giovanna | modelo 3 |
+| `exemplos/referencias-enviadas/04-reels-na-batida/` | Na Batida (NBT): Ana Cristina, Ana Paula, Ana Carolina, Jaquelina, Lethicia, Mix, Rosana | modelo 4 (mosaico e frames) |
+| `exemplos/referencias-enviadas/05-caras-e-bocas/` | Caras e Bocas (C&B): Rayssa, Rosana, Ana Paula | modelo 5 |
+| `exemplos/referencias-enviadas/efeitos-e-outros/` | reels de referência dos efeitos e planejamentos | efeitos 1–19 |
+| `exemplos/todos-os-videos/` | todas as versões (v1, v2…) geradas na criação; **a última de cada é a aprovada** | para ver o que foi corrigido |
+| `exemplos/videos-finais-exemplo/` | `video-final-reels-historia-1.mp4` (referência 100% do modelo 1) | modelo 1 |
+
+Para estudar um exemplo, monte uma folha de quadros e olhe:
+`ffmpeg -i exemplo.mp4 -vf "fps=4,scale=-2:240,tile=10x4" -frames:v 1 folha.jpg`
+
 ## Passo a passo (todo modelo)
 
 `<skill>` = a pasta onde está este SKILL.md (no modo comando: `/tmp/vc/skill`).

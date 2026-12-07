@@ -1,3 +1,4 @@
 VideoClínica IA — modelo 7 (Reels Protocolo Fotográfico). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
 Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 7 com as fotos e vídeos que estou mandando. Escolha em cada ângulo a foto do sorriso mais aberto, use o mesmo ângulo no antes e no depois, compare só as bocas e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).

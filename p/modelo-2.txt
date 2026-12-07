@@ -6,3 +6,4 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 2 com as fotos e vídeos que
 - fala perfeita
 - nada de cena repetida
 - conferente no final
+Se precisar ver como fica, consulte os exemplos aprovados e as referências do Felipe: seção "Exemplos para CONSULTAR" do SKILL.md (git -C /tmp/vc sparse-checkout add exemplos/modelos exemplos/referencias-enviadas).
