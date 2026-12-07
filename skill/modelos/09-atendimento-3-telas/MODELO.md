@@ -10,7 +10,7 @@ Exemplo aprovado: Rayssa.
 ## Material
 | campo | o que é | |
 |---|---|---|
-| `telas` | 3 vídeos, de cima para baixo: dentista trabalhando · boca no procedimento · reação do paciente. `{"arquivo", "inicio"}` | **obrigatório** |
+| `telas` | 3 vídeos, de cima para baixo: dentista trabalhando · **close da boca do DEPOIS (o mais bonito)** · reação do paciente. `{"arquivo", "inicio"}` | **obrigatório** |
 | `takes` | 4 a 10 takes do atendimento **na ordem da história**: chegada/aperto de mão, paciente sentando, dentista preparando, procedimento, closes da boca | **obrigatório** |
 | `reacao` | o paciente se vendo no espelho/celular. `{"arquivo", "inicio", "dur": 10, "som": 1.0}`; `"inicio": "auto"` acha o sorriso sozinho (precisa de `setup.py --3d`) | **obrigatório** |
 | `depois_fotos` | 2 ou 3 fotos de estúdio do depois. A do maior sorriso fecha o vídeo | **recomendado** (regra 10) |
@@ -24,7 +24,7 @@ Opcionais em cada tela/take: `"foco"` (0 a 1: altura do que importa no quadro �
 - Na tela da boca o sorriso tem que caber **inteiro** na faixa. Se cortar, ajuste o `"foco"` daquela tela.
 - Na reação use o momento em que o paciente **vê o sorriso pela primeira vez**. Sem nome de paciente na tela.
 - **Ordem da história nos takes:** chegada/recepção (café) → detalhe do café → consulta (sorriso no monitor) → procedimento → closes. Analise todos os vídeos com folhas de quadros e coloque na ordem real do atendimento.
-- **Tela do meio (boca):** se não houver vídeo da boca, monte um vídeo curto com os **closes da boca SEM afastador**: boca do antes → flash → boca do depois, zoom lento, horizontal, com o flash na metade das 3 telas. **Nunca use foto de afastador.**
+- **Tela do meio (boca): SEMPRE o DEPOIS, o close da boca MAIS BONITO** (regra do Felipe): o sorriso mais largo, simétrico, com os dentes todos aparecendo e lábios naturais. Sem antes, sem flash e **nunca foto de afastador**. Monte uma folha com todos os closes do depois e escolha. Se for foto, vira um vídeo de ~7 s com zoom lento, horizontal, e a boca inteira, com os dois cantos, na faixa.
 - **A voz do paciente na reação tem que ser ouvida:** o script mede o volume da voz e aumenta até ~-17 dB, e a música abaixa para 18%. Confira a fala do vídeo pronto no conferente.
 - Cada take dura 1 ou 2 batidas (sempre ~1 s ou mais). São as 3 telas + takes; a reação entra no drop da música.
 

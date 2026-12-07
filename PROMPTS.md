@@ -165,7 +165,7 @@ Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 8 com as fotos e vídeos que
 ```
 VideoClínica IA — modelo 9 (Atendimento 3 Telas). Antes de tudo, rode no terminal:
 rm -rf /tmp/vc; git clone -q --depth 1 --filter=blob:none --sparse https://github.com/felipereisbr-work/videoscomia /tmp/vc && git -C /tmp/vc sparse-checkout set skill
-Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando. Analise todos os vídeos e coloque os takes na ordem real do atendimento (recepção, consulta, procedimento), nunca use foto de afastador (a tela da boca usa o close do sorriso com os lábios), deixe a voz do paciente audível na reação e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
+Depois siga /tmp/vc/skill/SKILL.md e faça o modelo 9 com as fotos e vídeos que estou mandando. Analise todos os vídeos e coloque os takes na ordem real do atendimento (recepção, consulta, procedimento), a tela do meio é SEMPRE o close da boca do DEPOIS, o mais bonito (nunca afastador), deixe a voz do paciente audível na reação e termine devagar na foto ampliada do maior sorriso (regra 10). Conferente no final.
 ```
 
 ## Modelo 10 — Mosaico de Resultados (✅ pronto)
