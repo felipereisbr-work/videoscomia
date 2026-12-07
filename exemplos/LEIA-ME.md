@@ -16,7 +16,7 @@ Os exemplos ✅ foram feitos com material real e aprovados pelo Felipe. São o p
 | 06-reels-planejamento.mp4 | Reels Planejamento ✅ | Rayssa |
 | 07-reels-protocolo-fotografico.mp4 | Reels Protocolo Fotográfico ✅ | Rayssa |
 | 08-reels-carrossel.mp4 | Reels Carrossel ✅ | Rayssa |
-| 09-atendimento-3-telas.mp4 | Atendimento 3 Telas (teste) | — |
+| 09-atendimento-3-telas.mp4 | Atendimento 3 Telas ✅ | Rayssa |
 | 10-mosaico-de-resultados.mp4 | Mosaico de Resultados (teste) | — |
 
 ## efeitos/

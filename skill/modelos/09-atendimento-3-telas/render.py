@@ -45,7 +45,14 @@ bpm = batidas(cfg['musica'])['bpm']; bpm = bpm / 2 if bpm > 120 else bpm
 lenta = 60 / bpm >= 0.85                                             # música lenta: 1 batida por take já passa de 0,85 s
 NT, NB = (3, 1) if lenta else (4, 2); ANTES = NT + NB * len(TAKES)
 B, T0, m = grade(cfg['musica'], ANTES, int(R_DUR * bpm / 60) + 6, max_bpm=120)
-R0 = B(ANTES); FIM_R = R0 + R_DUR; END = FIM_R + 2.4
+R0 = B(ANTES); FIM_R = R0 + R_DUR
+# REGRA 10: depois da reação, termina DEVAGAR na foto AMPLIADA do MAIOR sorriso ("depois_fotos"); sem fotos, fecha com a assinatura
+DFOT = cfg.get('depois_fotos', [])
+if DFOT:
+    _n = [tamanho_sorriso(foto(Pth(p_))) for p_ in DFOT]; FIN_P = DFOT[int(np.argmax(_n))]; _imf = foto(Pth(FIN_P))
+    FIM_FN = final_sorriso(_imf, rosto(_imf), cfg.get('final_s', 3.4)); END = FIM_R + cfg.get('final_s', 3.4)
+else:
+    FIN_P = None; FIM_FN = None; END = FIM_R + 2.4; avisos.append('sem "depois_fotos": não termina na foto ampliada do maior sorriso (regra 10)')
 
 # ---------------- leitores
 def foco_auto(path, ss):
@@ -113,7 +120,9 @@ def frame(t):
         f = quente(np.asarray(RL.next(), np.float32))
         fl = P(t, R0 - 0.08, R0) * (1 - P(t, R0, R0 + 0.5)); f = f * (1 - 0.8 * fl) + 255 * 0.8 * fl
         f = luz(f, 0.4 * math.sin(math.pi * P(t, R0, R0 + 1.2)), 0)
-        f = f * (1 - 0.6 * P(t, FIM_R - 0.5, FIM_R))
+        if FIM_FN is None: f = f * (1 - 0.6 * P(t, FIM_R - 0.5, FIM_R))
+    elif FIM_FN is not None:                                 # 4) final lento no maior sorriso (assinatura pequena no topo continua)
+        return marca(FIM_FN(t - FIM_R))
     else:                                                    # 4) assinatura digitada no fundo preto
         f = np.zeros((H, W, 3), np.float32)
         if ASS:
@@ -133,10 +142,17 @@ for i in range(int(round(dur * FPS))): enc.stdin.write(np.clip(frame(T0 + i / FP
 enc.stdin.close(); enc.wait()
 r0, r1 = R0 - T0, FIM_R - T0; som = float(REA.get('som', 1.0))
 tem_audio = subprocess.run([FF, '-v', 'error', '-i', Pth(REA['arquivo']), '-map', '0:a:0', '-t', '0.1', '-f', 'null', '-'], capture_output=True).returncode == 0
-af = (f"[1:a]atrim={T0:.3f}:{END:.3f},asetpts=N/SR/TB,volume='if(between(t,{r0 + 0.3:.2f},{r1:.2f}),0.32,1)':eval=frame,"
-      f"afade=t=out:st={dur - 1.2:.2f}:d=1.2[m]")
+ganho = 1.0                                                 # voz do paciente sempre audível: leva a voz a ~-17 dB de média
 if tem_audio and som > 0:
-    af += (f";[2:a]atrim={REA['inicio']:.3f}:{REA['inicio'] + R_DUR:.3f},asetpts=N/SR/TB,highpass=f=80,volume={som},"
+    import re as _re
+    _vd = subprocess.run([FF, '-nostdin', '-ss', f"{REA['inicio']:.2f}", '-t', f'{R_DUR:.2f}', '-i', Pth(REA['arquivo']), '-af', 'volumedetect', '-vn', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    _mm = _re.search(r'mean_volume: (-?[0-9.]+)', _vd)
+    if _mm: ganho = float(min(12.0, max(1.0, 10 ** ((-17.0 - float(_mm.group(1))) / 20))))
+af = (f"[1:a]atrim={T0:.3f}:{END:.3f},asetpts=N/SR/TB,volume='if(between(t,{r0 + 0.3:.2f},{r1:.2f}),0.18,1)':eval=frame,"
+      f"afade=t=out:st={dur - 1.6:.2f}:d=1.6[m]")
+if tem_audio and som > 0:
+    af += (f";[2:a]atrim={REA['inicio']:.3f}:{REA['inicio'] + R_DUR:.3f},asetpts=N/SR/TB,highpass=f=80,volume={som * ganho:.2f},alimiter=limit=0.9,"
            f"afade=t=in:d=0.3,afade=t=out:st={R_DUR - 0.5:.2f}:d=0.5,adelay={int(r0 * 1000)}:all=1[v];[m][v]amix=inputs=2:normalize=0[mx];[mx]loudnorm=I=-14:TP=-1,apad[a]")
 else: af += ';[m]loudnorm=I=-14:TP=-1,apad[a]'
 subprocess.run([FF, '-nostdin', '-v', 'error', '-y', '-i', VID, '-i', cfg['musica']] + (['-i', Pth(REA['arquivo'])] if tem_audio and som > 0 else []) +
