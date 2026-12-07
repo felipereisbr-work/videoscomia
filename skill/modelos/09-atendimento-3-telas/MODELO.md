@@ -24,7 +24,7 @@ Opcionais em cada tela/take: `"foco"` (0 a 1: altura do que importa no quadro �
 - Na tela da boca o sorriso tem que caber **inteiro** na faixa. Se cortar, ajuste o `"foco"` daquela tela.
 - Na reação use o momento em que o paciente **vê o sorriso pela primeira vez**. Sem nome de paciente na tela.
 - **Ordem da história nos takes:** chegada/recepção (café) → detalhe do café → consulta (sorriso no monitor) → procedimento → closes. Analise todos os vídeos com folhas de quadros e coloque na ordem real do atendimento.
-- **Tela do meio (boca):** se não houver vídeo da boca no procedimento, monte um vídeo curto com as fotos intraorais com afastador (antes → flash → depois, zoom lento, horizontal). Ele preenche a faixa.
+- **Tela do meio (boca):** se não houver vídeo da boca, monte um vídeo curto com os **closes da boca SEM afastador**: boca do antes → flash → boca do depois, zoom lento, horizontal, com o flash na metade das 3 telas. **Nunca use foto de afastador.**
 - **A voz do paciente na reação tem que ser ouvida:** o script mede o volume da voz e aumenta até ~-17 dB, e a música abaixa para 18%. Confira a fala do vídeo pronto no conferente.
 - Cada take dura 1 ou 2 batidas (sempre ~1 s ou mais). São as 3 telas + takes; a reação entra no drop da música.
 

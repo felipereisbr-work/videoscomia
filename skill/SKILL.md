@@ -67,6 +67,7 @@ Se pedirem um item *em breve*, diga que ele chega na próxima atualização e of
     - Já está no modelo 4, onde o script escolhe a foto sozinho.
     - Entra em cada modelo quando ele for refeito com material real.
     - Modelos 1 e 2 terminam no card do perfil, que é regra deles.
+11. **Nunca use fotos ou vídeos com AFASTADOR** (intraoral, com o lábio afastado), em nenhum modelo ou efeito (regra do Felipe). Para mostrar a boca, use o close do sorriso com os lábios: a boca inteira, natural.
 
 ## Passo a passo (todo modelo)
 
