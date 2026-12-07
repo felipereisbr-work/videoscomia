@@ -28,6 +28,30 @@ Opcionais em cada tela/take: `"foco"` (0 a 1: altura do que importa no quadro �
 - **A voz do paciente na reação tem que ser ouvida:** o script mede o volume da voz e aumenta até ~-17 dB, e a música abaixa para 18%. Confira a fala do vídeo pronto no conferente.
 - Cada take dura 1 ou 2 batidas (sempre ~1 s ou mais). São as 3 telas + takes; a reação entra no drop da música.
 
+## ESTRUTURA APROVADA (exata, Rayssa, aprovada pelo Felipe). Siga esta ordem sempre
+| tempo | o que aparece | material |
+|---|---|---|
+| 0–3 s | **3 telas juntas**:<br>em cima, a dentista atendendo, de perto<br>no meio, **o close da boca do DEPOIS, o mais bonito**, com zoom lento<br>embaixo, a paciente emocionada (mãos no rosto) | `telas`: vídeo do procedimento · vídeo de ~7 s feito da foto do close do depois · vídeo da emoção |
+| 3–9 s | **atendimento na ordem real**: recepção/café → detalhe do café → consulta com o sorriso no monitor → procedimento (dois ângulos). Fusões rápidas e luz dourada a cada 3 cortes | `takes`, na ordem da história |
+| 9–18 s | **reação longa da revelação COM A VOZ da paciente** ("Ah, muito lindo! Meu Deus!"). A música abaixa pra 18% e a voz sobe até ~-17 dB | `reacao` (o vídeo da revelação, com som) |
+| 18–22 s | **final devagar na foto AMPLIADA do maior sorriso** (regra 10), com imagem e música saindo juntas | `depois_fotos` |
+
+Proibido nesse modelo: foto de afastador, antes na tela do meio, take parado, voz inaudível e final em tela preta.
+
+Material exato do exemplo aprovado:
+```json
+{"telas": [{"arquivo": "procedimento.mov", "inicio": 6.0}, {"arquivo": "boca_depois.mp4", "inicio": 0.0}, {"arquivo": "emocao.mov", "inicio": 0.5}],
+ "takes": [{"arquivo": "cafe.mov", "inicio": 0.2}, {"arquivo": "cafe_detalhe.mov", "inicio": 0.5}, {"arquivo": "consulta.mov", "inicio": 0.3},
+           {"arquivo": "procedimento.mov", "inicio": 3.4}, {"arquivo": "procedimento2.mov", "inicio": 0.0}, {"arquivo": "procedimento.mov", "inicio": 10.0}],
+ "reacao": {"arquivo": "revelacao.mov", "inicio": 15.6, "dur": 9.5, "som": 1.0},
+ "depois_fotos": ["depois1.jpg", "depois2.jpg", "depois3.jpg"],
+ "musica": "..."}
+```
+Para fazer o `boca_depois.mp4` a partir da foto do close do depois mais bonito, use 7 s, 1920x1080 e zoom de 1,00 a 1,07:
+```bash
+ffmpeg -loop 1 -i close_depois.jpg -t 7 -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,zoompan=z='1+0.07*on/210':d=210:s=1920x1080:fps=30" -c:v libx264 -pix_fmt yuv420p boca_depois.mp4
+```
+
 ## Rodar
 ```bash
 python3 <skill>/lib/setup.py --3d          # só precisa do --3d para "inicio": "auto" na reação
